@@ -1,3 +1,8 @@
+import EasyMDE from "easymde";
+import "easymde/dist/easymde.min.css";
+import "@fortawesome/fontawesome-free/css/all.min.css";
+import { marked } from "marked";
+import DOMPurify from "dompurify";
 import { showToast } from "./modals.js";
 
 const root = document.querySelector("#app");
@@ -171,6 +176,11 @@ function libraryView() {
     </button>
   `).join("") : `<div class="empty"><b>Инструкции не найдены</b></div>`;
 
+  // Преобразуем Markdown в безопасный HTML для выбранной инструкции
+  const renderedMarkdown = state.selected 
+    ? DOMPurify.sanitize(marked.parse(state.selected.content || "")) 
+    : "";
+
   const readerContent = state.selected ? `
     <div class="reader-head">
       <span class="category-tag">${esc(state.selected.category_name)}</span>
@@ -178,7 +188,7 @@ function libraryView() {
     </div>
     <h2>${esc(state.selected.title)}</h2>
     <p class="meta">Автор: ${esc(state.selected.author)}</p>
-    <article class="instruction-text">${state.selected.content.split("\n").map(line => `<p>${/^[$#] /.test(line) ? `<code>${esc(line)}</code>` : esc(line) || "&nbsp;"}</p>`).join("")}</article>
+    <article class="instruction-text markdown-body">${renderedMarkdown}</article>
     <div class="reader-footer"><button class="secondary" id="copy-doc">Копировать текст</button></div>
   ` : `<div class="reader-placeholder"><div class="placeholder-icon">▤</div><h3>Выберите инструкцию</h3></div>`;
 
@@ -203,7 +213,7 @@ function libraryView() {
       </div>
     </div>` : "";
 
-    return `
+  return `
     <div class="page-heading">
       <div><p class="eyebrow">БАЗА ЗНАНИЙ</p><h1>Каталог инструкций</h1></div>
     </div>
@@ -220,6 +230,7 @@ function libraryView() {
     ${categoriesModal}
   `;
 }
+
 
 function usersView() {
   const userRows = state.users.map(u => `
@@ -285,7 +296,30 @@ function render() {
 }
 
 function bind() {
-  root.querySelectorAll("[data-view]").forEach(btn => {
+  let mdeInstance = null;
+  const contentTextarea = root.querySelector('#save-doc textarea[name="content"]');
+
+  if (state.view === "editor" && contentTextarea) {
+    contentTextarea.removeAttribute("required");
+
+    mdeInstance = new EasyMDE({
+      element: contentTextarea,
+      spellChecker: false,
+      autoDownloadFontAwesome: false,
+      autofocus: true,
+      status: ["lines", "words"],
+      placeholder: "Введите текст инструкции в формате Markdown...",
+      toolbar: [
+        "bold", "italic", "heading", "|",
+        "code", "quote", "unordered-list", "ordered-list", "|",
+        "link", "table", "|",
+        "preview", "side-by-side", "fullscreen", "|",
+        "guide"
+      ]
+    });
+  }
+
+ root.querySelectorAll("[data-view]").forEach(btn => {
     btn.onclick = async () => {
       state.view = btn.dataset.view;
       if (state.view === "users") state.users = await api("/users");
@@ -411,7 +445,20 @@ function bind() {
   root.querySelector("#save-doc")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     try {
-      const form = Object.fromEntries(new FormData(e.currentTarget)); form.category_id = Number(form.category_id);
+      const form = Object.fromEntries(new FormData(e.currentTarget));
+      form.category_id = Number(form.category_id);
+
+      // Забираем текст из Markdown-редактора
+      if (mdeInstance) {
+        form.content = mdeInstance.value();
+      }
+
+      // Проверяем, что текст не пустой
+      if (!form.content || !form.content.trim()) {
+        showToast("Текст инструкции не может быть пустым", "error");
+        return;
+      }
+
       if (state.editing.id) await api(`/instructions/${state.editing.id}`, { method: "PUT", body: JSON.stringify(form) });
       else await api("/instructions", { method: "POST", body: JSON.stringify(form) });
       state.view = "library"; state.editing = null; await refresh(); showToast("Сохранено", "success");
