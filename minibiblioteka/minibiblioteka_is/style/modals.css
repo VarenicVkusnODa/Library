@@ -1,0 +1,126 @@
+/* ===== Уведомления (toast) ===== */
+.toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 280px;
+  max-width: 420px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--panel, #fff);
+  border: 1px solid var(--line, #e5eaf1);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  color: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateX(120%);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.toast-visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.toast-hiding {
+  opacity: 0;
+  transform: translateX(120%);
+}
+
+.toast-success {
+  border-left: 4px solid #28a879;
+}
+.toast-success .toast-icon {
+  color: #28a879;
+  font-weight: 800;
+  font-size: 18px;
+}
+
+.toast-error {
+  border-left: 4px solid #c34655;
+}
+.toast-error .toast-icon {
+  color: #c34655;
+  font-weight: 800;
+  font-size: 18px;
+}
+
+.toast-info {
+  border-left: 4px solid #315fca;
+}
+.toast-info .toast-icon {
+  color: #315fca;
+  font-weight: 800;
+  font-size: 18px;
+}
+
+.toast-message {
+  flex: 1;
+}
+
+.toast-close {
+  background: transparent;
+  border: none;
+  color: #8792a2;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+  border-radius: 6px;
+}
+.toast-close:hover {
+  background: var(--soft, #eef2f8);
+  color: inherit;
+}
+
+/* ===== Плавная смена темы ===== */
+html {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+body,
+.sidebar,
+.topbar,
+.content,
+.doc-list,
+.reader,
+.user-create,
+.table-wrap,
+.editor,
+.login-card,
+.doc-card,
+input,
+select,
+textarea,
+button {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Тёмная тема для тостов */
+:root[data-theme="dark"] .toast {
+  background: #1b2535;
+  border-color: #303c4e;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.avatar {
+  overflow: hidden; /* Чтобы картинка не вылезала за края */
+}
