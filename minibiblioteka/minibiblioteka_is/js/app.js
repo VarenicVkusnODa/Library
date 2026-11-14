@@ -73,6 +73,7 @@ function header() {
       ${isAdmin ? `
         <p class="nav-label">УПРАВЛЕНИЕ</p>
         <button class="nav ${state.view === "users" ? "active" : ""}" data-view="users">Пользователи</button>
+        <button class="nav" id="backup">Резервная копия</button>
       ` : ""}
 
       <p class="nav-label">АККАУНТ</p>
@@ -91,14 +92,7 @@ function header() {
     </aside>
 
     <main class="main">
-      <header class="topbar">
-        <span></span>
-        <div class="top-actions">
-          ${isAdmin ? '<button class="secondary" id="backup">Резервная копия</button>' : ""}
-          <button class="secondary theme-btn" id="theme-toggle" aria-label="${isDark ? "Светлая тема" : "Тёмная тема"}">${isDark ? SUN_ICON : MOON_ICON}</button>
-        </div>
-      </header>
-
+      <button class="secondary theme-btn floating-theme-btn" id="theme-toggle" aria-label="${isDark ? "Светлая тема" : "Тёмная тема"}">${isDark ? SUN_ICON : MOON_ICON}</button>
       <section class="content">${activeView}</section>
     </main>
   `;
@@ -191,7 +185,11 @@ function libraryView() {
   const categoriesModal = state.showCategories ? `
     <div class="modal-backdrop" data-close-cats>
       <div class="modal" onclick="event.stopPropagation()">
-        <div class="modal-head"><h3>Категории</h3><button class="text-btn" data-close-cats>Закрыть</button></div>
+        <div class="modal-head"><h3>Категории</h3> <button class="modal-close" data-close-cats>✕</button></div>
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <input class="cat-name" id="new-category-input" placeholder="Новая категория..." maxlength="100">
+          <button class="primary" id="new-category">Добавить</button>
+        </div>
         <div class="cat-list">
           ${state.cats.map(c => `
             <div class="cat-row">
@@ -205,15 +203,15 @@ function libraryView() {
       </div>
     </div>` : "";
 
-  return `
+    return `
     <div class="page-heading">
       <div><p class="eyebrow">БАЗА ЗНАНИЙ</p><h1>Каталог инструкций</h1></div>
-      ${isAdmin ? '<button class="primary" id="new-doc">＋ Новая инструкция</button>' : ""}
     </div>
     <div class="toolbar">
       <input id="search" placeholder="Поиск..." value="${esc(state.query)}">
       <select id="category"><option value="">Все категории</option>${categoryOptions}</select>
-      ${isAdmin ? '<button class="secondary" id="new-category">＋ Категория</button><button class="secondary" id="manage-categories">Категории</button>' : ""}
+      ${isAdmin ? '<button class="secondary" id="manage-categories">Категории</button>' : ""}
+      ${isAdmin ? '<button class="primary" id="new-doc">Новая инструкция</button>' : ""}
     </div>
     <div class="layout">
       <section class="doc-list"><div class="section-top"><b>Инструкции</b><span class="muted">${state.docs.length}</span></div>${docsList}</section>
@@ -372,7 +370,6 @@ function bind() {
     });
   }
 
-  // ОСТАЛЬНАЯ ЛОГИКА
   root.querySelector("#search")?.addEventListener("input", async (e) => {
     state.query = e.target.value; await refresh(); render();
     const el = root.querySelector("#search"); el?.focus(); el?.setSelectionRange(state.query.length, state.query.length);
@@ -386,12 +383,19 @@ function bind() {
 
   root.querySelector("#new-doc")?.addEventListener("click", () => { state.editing = { title: "", content: "", category_id: state.cats[0]?.id || "" }; state.view = "editor"; render(); });
   
-  root.querySelector("#new-category")?.addEventListener("click", async () => {
-    const name = prompt("Название категории:"); if (!name?.trim()) return;
+    root.querySelector("#new-category")?.addEventListener("click", async () => {
+    const name = root.querySelector("#new-category-input")?.value; if (!name?.trim()) return;
     try { await api("/categories", { method: "POST", body: JSON.stringify({ name }) }); await refresh(); showToast("Категория создана", "success"); } catch (err) { showToast(err.message, "error"); }
     render();
   });
-  
+
+  root.querySelector("#new-category-input")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      root.querySelector("#new-category")?.click();
+    }
+  });
+
   root.querySelector("#edit-doc")?.addEventListener("click", () => { state.editing = { ...state.selected }; state.view = "editor"; render(); });
   
   root.querySelector("#delete-doc")?.addEventListener("click", async () => {
@@ -440,7 +444,7 @@ function bind() {
   root.querySelector("#manage-categories")?.addEventListener("click", () => { state.showCategories = true; render(); });
   root.querySelectorAll("[data-close-cats]").forEach(el => el.addEventListener("click", () => { state.showCategories = false; render(); }));
   
-  // ОБНОВЛЕННАЯ ЛОГИКА СОХРАНЕНИЯ КАТЕГОРИИ
+  // КАТЕГОРИИ
   root.querySelectorAll("[data-save-cat]").forEach(btn => {
     btn.addEventListener("click", async () => {
       const id = Number(btn.dataset.saveCat); 
@@ -491,4 +495,10 @@ function bind() {
   } catch {
     location.href = "/";
   }
+  document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && state.showCategories) {
+    state.showCategories = false;
+    render();
+  }
+});
 })();

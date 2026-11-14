@@ -383,3 +383,96 @@ button {
   background: var(--field, #131c2a) !important;
   border-color: #303c4e !important;
 }
+
+/*ТЕМА*/
+.floating-theme-btn {
+  position: fixed;
+  top: 24px;
+  right: 34px;
+  z-index: 40;
+}
+
+.page-heading {
+  padding-right: 54px;
+}
+
+@media (max-width: 1000px) {
+  .floating-theme-btn {
+    top: 18px;
+    right: 24px;
+  }
+}
+
+@media (max-width: 700px) {
+  .floating-theme-btn {
+    position: absolute;
+    top: 14px;
+    right: 15px;
+  }
+}
+
+.content {
+  margin: 0 !important;
+  max-width: 100% !important;
+}
+
+/* Центрируем заголовок модального окна */
+.modal-head {
+  position: relative;
+  justify-content: center !important;
+  min-height: 32px;
+}
+
+.modal-head h3 {
+  text-align: center;
+  margin: 0;
+}
+
+.modal-head [data-close-cats] {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.modal-head {
+  position: relative;
+  justify-content: center !important;
+  min-height: 36px;
+}
+
+.modal-head h3 {
+  text-align: center;
+  margin: 0;
+}
+
+.modal-close {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: transparent;
+  color: #8792a2;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.modal-close:hover {
+  background: var(--soft, #eef2f8);
+  color: inherit;
+}
+
+.toolbar .primary,
+.toolbar .secondary {
+  white-space: nowrap;
+  flex-shrink: 0;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
