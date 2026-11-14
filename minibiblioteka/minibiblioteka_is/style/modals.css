@@ -272,3 +272,114 @@ button {
   background: #263b60;
   color: #a9c2ff;
 }
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--panel, #fff);
+  border: 1px solid var(--line, #e5eaf1);
+  border-radius: 14px;
+}
+
+.users-table {
+  width: 100% !important;
+  table-layout: fixed !important;
+  border-collapse: collapse;
+}
+
+/* 1. ФИО — слева */
+.users-table th:nth-child(1),
+.users-table td:nth-child(1) {
+  width: 45% !important;
+  text-align: left !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+
+/* 2. Логин — по центру */
+.users-table th:nth-child(2),
+.users-table td:nth-child(2) {
+  width: 22% !important;
+  text-align: center !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+
+/* 3. Роль и кнопка — справа */
+.users-table th:nth-child(3),
+.users-table td:nth-child(3) {
+  width: 33% !important;
+  text-align: left !important;
+}
+
+/* Отступы внутри ячеек */
+.users-table th,
+.users-table td {
+  padding: 16px 24px !important;
+  vertical-align: middle !important;
+  border-bottom: none !important;
+}
+
+/* Непрерывная линия на всю ширину строки */
+.users-table tr {
+  border-bottom: 1px solid var(--line, #e8edf2);
+}
+
+.users-table tbody tr:last-child {
+  border-bottom: none !important;
+}
+
+/* Шапка таблицы */
+.users-table th {
+  color: #8792a2;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  background: var(--soft, #f9fafc);
+}
+
+/* Контейнер с селектом и кнопкой "Удалить" */
+.users-table .user-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  width: 100% !important;
+}
+
+/* Ширина выпадающего списка без обрезания текста */
+.users-table .user-actions select {
+  width: 250px !important;
+  min-width: 250px !important;
+  max-width: 250px !important;
+  padding: 8px 12px !important;
+  margin: 0;
+  border: 1px solid var(--line, #e1e6ee) !important;
+  border-radius: 8px !important;
+  background: var(--field, #fff) !important;
+  color: inherit !important;
+  cursor: pointer;
+}
+
+/* Кнопка удаления */
+.users-table .user-actions .text-btn {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  padding: 8px 0 !important;
+  margin-left: auto;
+}
+
+/* Темная тема */
+:root[data-theme="dark"] .users-table th {
+  background: rgba(255, 255, 255, 0.03);
+}
+:root[data-theme="dark"] .users-table tr {
+  border-bottom-color: #303c4e;
+}
+:root[data-theme="dark"] .users-table .user-actions select {
+  background: var(--field, #131c2a) !important;
+  border-color: #303c4e !important;
+}

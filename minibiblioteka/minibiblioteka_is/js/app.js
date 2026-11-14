@@ -110,7 +110,6 @@ function profileView() {
       <div>
         <p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p>
         <h1>Настройки профиля</h1>
-        <p class="muted">Управление вашей учетной записью</p>
       </div>
     </div>
 
@@ -229,7 +228,6 @@ function usersView() {
     <tr>
       <td>${esc(u.full_name || "—")}</td>
       <td>${esc(u.login)}</td>
-      <td>${u.role === "admin" ? "Администратор" : "Дежурный администратор"}</td>
       <td class="user-actions">
         <select data-role-select="${u.id}" ${u.id === state.user.id ? "disabled" : ""}>
           <option value="admin" ${u.role === "admin" ? "selected" : ""}>Администратор</option>
@@ -244,14 +242,28 @@ function usersView() {
     <form class="user-create" id="create-user">
       <h3>Создать учетную запись</h3>
       <div class="form-grid">
-        <label>Логин<input name="login" required minlength="3"></label>
-        <label>ФИО<input name="full_name"></label>
-        <label>Пароль<input name="password" type="password" required minlength="10"></label>
+        <label>Логин<input name="login" required minlength="3" maxlength="50"></label>
+        <label>ФИО<input name="full_name" maxlength="50"></label>
+        <label>Пароль<input name="password" type="password" required minlength="10" maxlength="100"></label>
         <label>Роль<select name="role"><option value="duty_admin">Дежурный администратор</option><option value="admin">Администратор</option></select></label>
       </div>
       <button class="primary">Создать</button>
     </form>
-    <div class="table-wrap"><table><thead><tr><th>ФИО</th><th>Логин</th><th>Роль</th><th>Управление</th></tr></thead><tbody>${userRows}</tbody></table></div>
+    
+    <div class="table-wrap">
+      <table class="users-table">
+        <thead>
+          <tr>
+            <th>ФИО</th>
+            <th>Логин</th>
+            <th>Роль</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${userRows}
+        </tbody>
+      </table>
+    </div>
   `;
 }
 
@@ -435,13 +447,11 @@ function bind() {
       const input = root.querySelector(`.cat-name[data-cat-id="${id}"]`);
       const cat = state.cats.find(c => c.id === id);
       
-      // Проверка: если поле пустое
       if (!input.value.trim()) {
         showToast("Название не может быть пустым", "error");
         return;
       }
       
-      // Проверка: если название не изменилось — выводим ошибку и прерываем
       if (cat && input.value.trim() === cat.name) {
         showToast("Название не изменилось", "error");
         return;
