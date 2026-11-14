@@ -6,9 +6,6 @@ const isAdmin = root.dataset.role === "admin";
 const SUN_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`;
 const MOON_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`;
 
-const EYE_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
-const EYE_OFF_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
-
 const state = {
   user: null,
   cats: [],
@@ -138,16 +135,10 @@ function profileView() {
           <h3>Смена пароля</h3>
           <form id="change-password-form" class="profile-form">
             <label>Текущий пароль
-              <div class="password-wrapper">
-                <input type="password" name="old_password" id="old-pass" required>
-                <button type="button" class="eye-btn" data-target="old-pass" title="Показать/скрыть">${EYE_ICON}</button>
-              </div>
+              <input type="password" name="old_password" required>
             </label>
             <label>Новый пароль (минимум 10 символов)
-              <div class="password-wrapper">
-                <input type="password" name="new_password" id="new-pass" required minlength="10">
-                <button type="button" class="eye-btn" data-target="new-pass" title="Показать/скрыть">${EYE_ICON}</button>
-              </div>
+              <input type="password" name="new_password" required minlength="10">
             </label>
             
             <p class="muted hint-text">Пароли хранятся в виде необратимого хеша. Если забудете — придется сбрасывать.</p>
@@ -353,19 +344,6 @@ function bind() {
       } catch (err) { showToast(err.message, "error"); }
     });
 
-    root.querySelectorAll(".eye-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const input = root.querySelector("#" + btn.dataset.target);
-        if (input.type === "password") {
-          input.type = "text";
-          btn.innerHTML = EYE_OFF_ICON;
-        } else {
-          input.type = "password";
-          btn.innerHTML = EYE_ICON;
-        }
-      });
-    });
-
     root.querySelector("#change-password-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const payload = Object.fromEntries(new FormData(e.currentTarget));
@@ -373,10 +351,6 @@ function bind() {
         await api("/users/me/password", { method: "PUT", body: JSON.stringify(payload) });
         showToast("Пароль успешно изменен", "success");
         e.target.reset();
-        root.querySelectorAll(".eye-btn").forEach(b => {
-          b.innerHTML = EYE_ICON;
-          root.querySelector("#" + b.dataset.target).type = "password";
-        });
       } catch (err) { showToast(err.message, "error"); }
     });
 

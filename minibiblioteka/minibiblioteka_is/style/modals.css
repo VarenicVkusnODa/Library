@@ -1,4 +1,4 @@
-/* ===== Уведомления (toast) ===== */
+/*Уведомления*/
 .toast-container {
   position: fixed;
   top: 20px;
@@ -86,7 +86,7 @@
   color: inherit;
 }
 
-/* ===== Плавная смена темы ===== */
+/*Плавная смена темы*/
 html {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
@@ -108,7 +108,7 @@ button {
   transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
 }
 
-/* ===== Стили для личного кабинета ===== */
+/*Стили для личного кабинета*/
 .profile-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -149,20 +149,6 @@ button {
   gap: 20px;
 }
 
-.avatar.large {
-  width: 80px;
-  height: 80px;
-  font-size: 32px;
-  border-radius: 50%;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--soft, #eef2f8);
-  color: var(--primary, #315fca);
-  flex-shrink: 0;
-}
-
 .avatar-actions {
   display: flex;
   flex-direction: column;
@@ -189,44 +175,11 @@ button {
   outline: none;
 }
 
-.password-wrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.password-wrapper input {
-  padding-right: 44px;
-}
-
-.eye-btn {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  color: #8792a2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px;
-  border-radius: 6px;
-  height: 28px;
-  width: 28px;
-}
-
-.eye-btn:hover {
-  color: var(--primary, #315fca);
-  background: var(--soft, #eef2f8);
-}
-
 .hint-text {
   font-size: 12px;
   line-height: 1.4;
   margin-top: 0;
-  margin-bottom: 20px; /* Отступ до кнопки "Сменить пароль" */
+  margin-bottom: 20px; 
 }
 
 .info-list {
@@ -274,10 +227,48 @@ button {
   color: white;
 }
 
+/* Аватарки */
+.avatar {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e8efff;
+  color: #315fca;
+  border-radius: 50%;
+  font-weight: 800;
+  overflow: hidden; 
+  flex-shrink: 0;   
+}
+
+.avatar.large {
+  width: 80px;
+  height: 80px;
+  font-size: 32px;
+  background: var(--soft, #eef2f8);
+  color: var(--primary, #315fca);
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; 
+  object-position: center; 
+  display: block;
+}
+
+/* Темная тема */
 :root[data-theme="dark"] .info-row {
   border-bottom-color: #303c4e;
 }
+
 :root[data-theme="dark"] .danger-zone button.danger:hover {
   background: #ffb9c1;
   color: #44252c;
+}
+
+:root[data-theme="dark"] .avatar {
+  background: #263b60;
+  color: #a9c2ff;
 }
