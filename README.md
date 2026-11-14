@@ -1,1 +1,2 @@
-- Вход по логину/паролю, bcrypt-хеширование, JWT в HttpOnly cookie.
+
+Заходите в папку minibiblioteka_is и читаете README.md
