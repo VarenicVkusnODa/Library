@@ -6,6 +6,9 @@ const isAdmin = root.dataset.role === "admin";
 const SUN_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`;
 const MOON_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`;
 
+const EYE_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
+const EYE_OFF_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
+
 const state = {
   user: null,
   cats: [],
@@ -114,51 +117,61 @@ function profileView() {
       </div>
     </div>
 
-    <div class="layout" style="grid-template-columns: 1fr 1fr;">
-      <div class="editor" style="margin-bottom:0;">
-        <h3>Аватарка</h3>
-        <div style="display:flex; align-items:center; gap:20px; margin-bottom:20px;">
-          <div class="avatar" style="width:80px;height:80px;font-size:32px;">
-            ${state.user.avatar ? `<img src="${state.user.avatar}" class="avatar-img">` : esc((state.user.login || "?")[0].toUpperCase())}
-          </div>
-          <div>
-            <input type="file" id="avatar-upload" accept="image/*" style="display:none">
-            <button class="secondary" onclick="document.getElementById('avatar-upload').click()">Загрузить фото</button>
-            ${state.user.avatar ? '<button class="text-btn danger" id="avatar-remove">Удалить фото</button>' : ''}
+    <div class="profile-grid">
+      <!-- Левая карточка -->
+      <div class="profile-card">
+        <div class="profile-section">
+          <h3>Аватарка</h3>
+          <div class="avatar-row">
+            <div class="avatar large">
+              ${state.user.avatar ? `<img src="${state.user.avatar}" class="avatar-img">` : esc((state.user.login || "?")[0].toUpperCase())}
+            </div>
+            <div class="avatar-actions">
+              <input type="file" id="avatar-upload" accept="image/*" style="display:none">
+              <button class="secondary" onclick="document.getElementById('avatar-upload').click()">Загрузить фото</button>
+              ${state.user.avatar ? '<button class="text-btn danger" id="avatar-remove">Удалить фото</button>' : ''}
+            </div>
           </div>
         </div>
 
-        <h3 style="margin-top:30px;">Смена пароля</h3>
-        <form id="change-password-form">
-          <label>Текущий пароль
-            <div style="position:relative;">
-              <input type="password" name="old_password" id="old-pass" required style="padding-right:40px;">
-              <button type="button" class="eye-btn" data-target="old-pass" title="Показать/скрыть">👁</button>
-            </div>
-          </label>
-          <label>Новый пароль (минимум 10 символов)
-            <div style="position:relative;">
-              <input type="password" name="new_password" id="new-pass" required minlength="10" style="padding-right:40px;">
-              <button type="button" class="eye-btn" data-target="new-pass" title="Показать/скрыть">👁</button>
-            </div>
-          </label>
-          <div style="display:flex; gap:10px; margin-bottom:10px;">
-            <button type="button" class="secondary" id="generate-password" style="padding:8px 12px;">🎲 Сгенерировать пароль</button>
-          </div>
-          <p class="muted" style="font-size:12px; margin-top:0;">⚠ Пароли хранятся только в виде необратимого хеша. Если забудете — придется сбрасывать.</p>
-          <button class="primary" type="submit">Сменить пароль</button>
-        </form>
+        <div class="profile-section border-top">
+          <h3>Смена пароля</h3>
+          <form id="change-password-form" class="profile-form">
+            <label>Текущий пароль
+              <div class="password-wrapper">
+                <input type="password" name="old_password" id="old-pass" required>
+                <button type="button" class="eye-btn" data-target="old-pass" title="Показать/скрыть">${EYE_ICON}</button>
+              </div>
+            </label>
+            <label>Новый пароль (минимум 10 символов)
+              <div class="password-wrapper">
+                <input type="password" name="new_password" id="new-pass" required minlength="10">
+                <button type="button" class="eye-btn" data-target="new-pass" title="Показать/скрыть">${EYE_ICON}</button>
+              </div>
+            </label>
+            
+            <p class="muted hint-text">Пароли хранятся в виде необратимого хеша. Если забудете — придется сбрасывать.</p>
+            
+            <button class="primary" type="submit">Сменить пароль</button>
+          </form>
+        </div>
       </div>
 
-      <div class="editor" style="margin-bottom:0;">
-        <h3>Данные профиля</h3>
-        <p><b>Логин:</b> ${esc(state.user.login)}</p>
-        <p><b>ФИО:</b> ${esc(state.user.full_name || "Не указано")}</p>
-        <p><b>Роль:</b> ${state.user.role === "admin" ? "Администратор" : "Дежурный администратор"}</p>
+      <!-- Правая карточка -->
+      <div class="profile-card">
+        <div class="profile-section">
+          <h3>Данные профиля</h3>
+          <div class="info-list">
+            <div class="info-row"><span>Логин</span> <b>${esc(state.user.login)}</b></div>
+            <div class="info-row"><span>ФИО</span> <b>${esc(state.user.full_name || "Не указано")}</b></div>
+            <div class="info-row"><span>Роль</span> <b>${state.user.role === "admin" ? "Администратор" : "Дежурный администратор"}</b></div>
+          </div>
+        </div>
 
-        <h3 style="margin-top:40px; color:#c34655;">Удаление аккаунта</h3>
-        ${isAdmin ? '<p class="muted" style="font-size:12px;">Если вы удалите аккаунт, ваши инструкции будут переназначены другому администратору.</p>' : ''}
-        <button class="secondary danger" id="delete-self" style="margin-top:10px; color:#c34655; border-color:#c34655;">Удалить мой аккаунт навсегда</button>
+        <div class="profile-section danger-zone">
+          ${isAdmin ? '<p class="muted" style="font-size:13px; margin-top:0; margin-bottom:12px;">При удалении аккаунта ваши инструкции будут переназначены другому администратору.</p>' : ''}
+          <button class="secondary danger" id="delete-self">Удалить мой аккаунт навсегда</button>
+        </div>
       </div>
     </div>
   `;
@@ -229,11 +242,11 @@ function usersView() {
     <tr>
       <td>${esc(u.full_name || "—")}</td>
       <td>${esc(u.login)}</td>
-      <td>${u.role === "admin" ? "Администратор" : "Дежурный"}</td>
+      <td>${u.role === "admin" ? "Администратор" : "Дежурный администратор"}</td>
       <td class="user-actions">
         <select data-role-select="${u.id}" ${u.id === state.user.id ? "disabled" : ""}>
           <option value="admin" ${u.role === "admin" ? "selected" : ""}>Администратор</option>
-          <option value="duty_admin" ${u.role === "duty_admin" ? "selected" : ""}>Дежурный</option>
+          <option value="duty_admin" ${u.role === "duty_admin" ? "selected" : ""}>Дежурный администратор</option>
         </select>
         <button class="text-btn danger" data-delete-user="${u.id}" ${u.id === state.user.id ? "disabled" : ""}>Удалить</button>
       </td>
@@ -247,7 +260,7 @@ function usersView() {
         <label>Логин<input name="login" required minlength="3"></label>
         <label>ФИО<input name="full_name"></label>
         <label>Пароль<input name="password" type="password" required minlength="10"></label>
-        <label>Роль<select name="role"><option value="duty_admin">Дежурный</option><option value="admin">Администратор</option></select></label>
+        <label>Роль<select name="role"><option value="duty_admin">Дежурный администратор</option><option value="admin">Администратор</option></select></label>
       </div>
       <button class="primary">Создать</button>
     </form>
@@ -343,21 +356,14 @@ function bind() {
     root.querySelectorAll(".eye-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         const input = root.querySelector("#" + btn.dataset.target);
-        input.type = input.type === "password" ? "text" : "password";
-        btn.textContent = input.type === "password" ? "👁" : "🙈";
+        if (input.type === "password") {
+          input.type = "text";
+          btn.innerHTML = EYE_OFF_ICON;
+        } else {
+          input.type = "password";
+          btn.innerHTML = EYE_ICON;
+        }
       });
-    });
-
-    root.querySelector("#generate-password")?.addEventListener("click", () => {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%^&*";
-      let pwd = "";
-      for (let i = 0; i < 14; i++) pwd += chars[Math.floor(Math.random() * chars.length)];
-      const input = root.querySelector("#new-pass");
-      input.value = pwd;
-      input.type = "text";
-      const eyeBtn = root.querySelector('.eye-btn[data-target="new-pass"]');
-      if (eyeBtn) eyeBtn.textContent = "🙈";
-      showToast("Пароль сгенерирован и показан. Запишите его!", "info");
     });
 
     root.querySelector("#change-password-form")?.addEventListener("submit", async (e) => {
@@ -368,7 +374,7 @@ function bind() {
         showToast("Пароль успешно изменен", "success");
         e.target.reset();
         root.querySelectorAll(".eye-btn").forEach(b => {
-          b.textContent = "👁";
+          b.innerHTML = EYE_ICON;
           root.querySelector("#" + b.dataset.target).type = "password";
         });
       } catch (err) { showToast(err.message, "error"); }

@@ -108,19 +108,176 @@ button {
   transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
 }
 
-/* Тёмная тема для тостов */
-:root[data-theme="dark"] .toast {
-  background: #1b2535;
-  border-color: #303c4e;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+/* ===== Стили для личного кабинета ===== */
+.profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
 }
 
-.avatar-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
+@media (max-width: 900px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
 }
-.avatar {
-  overflow: hidden; /* Чтобы картинка не вылезала за края */
+
+.profile-card {
+  background: var(--panel, #fff);
+  border: 1px solid var(--line, #e5eaf1);
+  border-radius: 14px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-section h3 {
+  margin-top: 0;
+  margin-bottom: 16px;
+  font-size: 18px;
+}
+
+.profile-section.border-top {
+  border-top: 1px solid var(--line, #e5eaf1);
+  margin-top: 24px;
+  padding-top: 24px;
+}
+
+.avatar-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.avatar.large {
+  width: 80px;
+  height: 80px;
+  font-size: 32px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--soft, #eef2f8);
+  color: var(--primary, #315fca);
+  flex-shrink: 0;
+}
+
+.avatar-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.profile-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.profile-form input {
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid var(--line, #e1e6ee);
+  border-radius: 10px;
+  background: var(--field, #fff);
+  color: inherit;
+  outline: none;
+}
+
+.password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-wrapper input {
+  padding-right: 44px;
+}
+
+.eye-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #8792a2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  border-radius: 6px;
+  height: 28px;
+  width: 28px;
+}
+
+.eye-btn:hover {
+  color: var(--primary, #315fca);
+  background: var(--soft, #eef2f8);
+}
+
+.hint-text {
+  font-size: 12px;
+  line-height: 1.4;
+  margin-top: 0;
+  margin-bottom: 20px; /* Отступ до кнопки "Сменить пароль" */
+}
+
+.info-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line, #f1f4f8);
+  font-size: 14px;
+}
+
+.info-row:first-child {
+  padding-top: 0;
+}
+
+.info-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.info-row span {
+  color: #7b8798;
+}
+
+.danger-zone {
+  margin-top: 32px;
+  padding-top: 0;
+}
+
+.danger-zone button.danger {
+  color: #c34655;
+  border-color: #c34655;
+  background: transparent;
+  transition: all 0.2s ease;
+  width: max-content;
+}
+
+.danger-zone button.danger:hover {
+  background: #c34655;
+  color: white;
+}
+
+:root[data-theme="dark"] .info-row {
+  border-bottom-color: #303c4e;
+}
+:root[data-theme="dark"] .danger-zone button.danger:hover {
+  background: #ffb9c1;
+  color: #44252c;
 }
