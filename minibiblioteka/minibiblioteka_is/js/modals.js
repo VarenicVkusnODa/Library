@@ -1,5 +1,6 @@
 const CONTAINER_ID = "toast-container";
-const DEFAULT_DURATION = 10000; // 10 секунд
+const DEFAULT_DURATION = 2000; 
+const FADE_DURATION = 300; // анимации исчезновения
 
 function ensureContainer() {
   let container = document.getElementById(CONTAINER_ID);
@@ -16,7 +17,7 @@ function ensureContainer() {
  * Показать уведомление
  * @param {string} message - текст уведомления
  * @param {'success'|'error'|'info'} type - тип уведомления
- * @param {number} duration - время показа в мс (по умолчанию 10000)
+ * @param {number} duration - время показа в мс (по умолчанию 5000)
  */
 export function showToast(message, type = "info", duration = DEFAULT_DURATION) {
   const container = ensureContainer();
@@ -24,7 +25,7 @@ export function showToast(message, type = "info", duration = DEFAULT_DURATION) {
   // Проверка на дубликаты: если такое же уведомление уже висит на экране, не показываем новое
   const existingMessages = Array.from(container.querySelectorAll(".toast-message"));
   if (existingMessages.some(el => el.textContent === message)) {
-    return; 
+    return;
   }
 
   const toast = document.createElement("div");
@@ -46,12 +47,6 @@ export function showToast(message, type = "info", duration = DEFAULT_DURATION) {
 
   container.appendChild(toast);
 
-  // Анимация появления
-  requestAnimationFrame(() => {
-    toast.classList.add("toast-visible");
-  });
-
-  // Закрытие по кнопке
   const closeBtn = toast.querySelector(".toast-close");
   let timeoutId;
 
@@ -64,13 +59,16 @@ export function showToast(message, type = "info", duration = DEFAULT_DURATION) {
       if (toast.parentNode) {
         toast.remove();
       }
-    }, 300);
+    }, FADE_DURATION);
   };
 
   closeBtn.addEventListener("click", removeToast);
 
-  // Автоматическое скрытие
-  timeoutId = setTimeout(removeToast, duration);
+  // Анимация появления и запуск точного таймера
+  requestAnimationFrame(() => {
+    toast.classList.add("toast-visible");
+    timeoutId = setTimeout(removeToast, Math.max(0, duration - FADE_DURATION));
+  });
 
   return toast;
 }

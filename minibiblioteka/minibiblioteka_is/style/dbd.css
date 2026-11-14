@@ -1,0 +1,139 @@
+/* ==================== СОВРЕМЕННЫЙ КУРСОР И ФОНАРИК (DbD) ==================== */
+@media (hover: hover) and (pointer: fine) {
+  html,
+  body,
+  a,
+  button,
+  select,
+  [role="button"] {
+    cursor: none !important;
+  }
+
+  input,
+  textarea,
+  .CodeMirror {
+    cursor: text !important;
+  }
+}
+
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 99999;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+body.custom-cursor-active .cursor-dot,
+body.custom-cursor-active .cursor-ring {
+  opacity: 1;
+}
+
+/* Центральная точка современного курсора */
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--brand, #315fca);
+}
+
+/* Внешнее кольцо, плавно следующее за точкой */
+.cursor-ring {
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid rgba(49, 95, 202, 0.45);
+  transition: width 0.2s ease, height 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.cursor-ring.is-hover {
+  width: 44px;
+  height: 44px;
+  background: rgba(49, 95, 202, 0.08);
+  border-color: var(--brand, #315fca);
+}
+
+/* Тёмная тема для курсора */
+:root[data-theme="dark"] .cursor-dot {
+  background: #a9c2ff;
+}
+
+:root[data-theme="dark"] .cursor-ring {
+  border-color: rgba(169, 194, 255, 0.45);
+}
+
+:root[data-theme="dark"] .cursor-ring.is-hover {
+  background: rgba(169, 194, 255, 0.12);
+  border-color: #a9c2ff;
+}
+
+.flashlight-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9990;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background: radial-gradient(
+    circle var(--light-radius, 210px) at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 244, 214, 0.15) 0%,
+    rgba(255, 224, 150, 0.05) 45%,
+    rgba(10, 14, 23, 0.72) 85%,
+    rgba(8, 11, 19, 0.88) 100%
+  );
+}
+
+:root[data-theme="dark"] body.flashlight-on .flashlight-overlay {
+  opacity: 1;
+}
+
+/* Тёплое свечение курсора при активном фонарике в тёмной теме */
+:root[data-theme="dark"] body.flashlight-on .cursor-dot {
+  background: #ffd166;
+  box-shadow: 0 0 12px #ffd166;
+}
+
+:root[data-theme="dark"] body.flashlight-on .cursor-ring {
+  border-color: rgba(255, 209, 102, 0.8);
+  box-shadow: 0 0 24px rgba(255, 209, 102, 0.25);
+}
+
+/* Контейнер кнопок в правом верхнем углу (Фонарик + Тема) */
+.floating-controls {
+  position: fixed;
+  top: 24px;
+  right: 34px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.floating-controls .floating-theme-btn {
+  position: static;
+}
+
+.flashlight-btn.active {
+  background: #ffd166;
+  color: #1b2535;
+  border-color: #ffd166;
+  box-shadow: 0 0 16px rgba(255, 209, 102, 0.45);
+}
+
+@media (max-width: 1000px) {
+  .floating-controls {
+    top: 18px;
+    right: 24px;
+  }
+}
+
+@media (max-width: 700px) {
+  .floating-controls {
+    position: absolute;
+    top: 14px;
+    right: 15px;
+  }
+}

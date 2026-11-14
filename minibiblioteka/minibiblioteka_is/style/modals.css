@@ -564,3 +564,29 @@ button {
   padding: 8px 12px;
   white-space: normal;
 }
+
+/* ==================== ИСПРАВЛЕНИЕ РАСТЯГИВАНИЯ РЕДАКТОРА ==================== */
+.main,
+.content,
+.editor,
+.editor label {
+  min-width: 0;
+}
+
+.EasyMDEContainer {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.EasyMDEContainer .CodeMirror {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* Принудительный перенос сверхдлинных слов без пробелов */
+.EasyMDEContainer .CodeMirror-wrap pre.CodeMirror-line,
+.EasyMDEContainer .CodeMirror-wrap pre.CodeMirror-line-like {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}

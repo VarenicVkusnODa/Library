@@ -4,12 +4,15 @@ import "@fortawesome/fontawesome-free/css/all.min.css";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
 import { showToast } from "./modals.js";
+import "../style/dbd.css";
+
 
 const root = document.querySelector("#app");
 const isAdmin = root.dataset.role === "admin";
 
 const SUN_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`;
 const MOON_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`;
+const FLASHLIGHT_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"/><line x1="6" y1="6" x2="18" y2="6"/><line x1="12" y1="12" x2="12" y2="14"/></svg>`
 
 const state = {
   user: null,
@@ -21,7 +24,8 @@ const state = {
   query: "",
   categoryId: "",
   editing: null,
-  showCategories: false
+  showCategories: false,
+  flashlight: localStorage.getItem("flashlight") === "true"
 };
 
 const esc = (s) =>
@@ -96,8 +100,11 @@ function header() {
       </div>
     </aside>
 
-    <main class="main">
-      <button class="secondary theme-btn floating-theme-btn" id="theme-toggle" aria-label="${isDark ? "Светлая тема" : "Тёмная тема"}">${isDark ? SUN_ICON : MOON_ICON}</button>
+      <main class="main">
+      <div class="floating-controls">
+        ${isDark ? `<button class="secondary theme-btn flashlight-btn ${state.flashlight ? "active" : ""}" id="flashlight-toggle" title="${state.flashlight ? "Выключить фонарик" : "Включить фонарик"}" aria-label="Фонарик">${FLASHLIGHT_ICON}</button>` : ""}
+        <button class="secondary theme-btn floating-theme-btn" id="theme-toggle" aria-label="${isDark ? "Светлая тема" : "Тёмная тема"}">${isDark ? SUN_ICON : MOON_ICON}</button>
+      </div>
       <section class="content">${activeView}</section>
     </main>
   `;
@@ -176,7 +183,7 @@ function libraryView() {
     </button>
   `).join("") : `<div class="empty"><b>Инструкции не найдены</b></div>`;
 
-  // Преобразуем Markdown в безопасный HTML для выбранной инструкции
+  //Markdown 
   const renderedMarkdown = state.selected 
     ? DOMPurify.sanitize(marked.parse(state.selected.content || "")) 
     : "";
@@ -313,13 +320,19 @@ function bind() {
         "bold", "italic", "heading", "|",
         "code", "quote", "unordered-list", "ordered-list", "|",
         "link", "table", "|",
-        "preview", "side-by-side", "fullscreen", "|",
-        "guide"
+        "preview", "side-by-side", "fullscreen"
       ]
     });
   }
 
- root.querySelectorAll("[data-view]").forEach(btn => {
+   root.querySelector(".brand")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    state.view = "library";
+    state.selected = null;
+    render();
+  });
+
+  root.querySelectorAll("[data-view]").forEach(btn => {
     btn.onclick = async () => {
       state.view = btn.dataset.view;
       if (state.view === "users") state.users = await api("/users");
@@ -336,6 +349,15 @@ function bind() {
     localStorage.setItem("theme", document.documentElement.dataset.theme === "dark" ? "light" : "dark");
     theme(); render();
   });
+
+  root.querySelector("#flashlight-toggle")?.addEventListener("click", () => {
+    state.flashlight = !state.flashlight;
+    localStorage.setItem("flashlight", String(state.flashlight));
+    document.body.classList.toggle("flashlight-on", state.flashlight);
+    showToast(state.flashlight ? "Фонарик включён" : "Фонарик выключен", "info");
+    render();
+  });
+
 
   // БЭКАП
   root.querySelector("#backup")?.addEventListener("click", async () => {
@@ -531,6 +553,62 @@ function bind() {
 
 (async () => {
   theme();
+  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && !document.querySelector(".cursor-dot")) {
+    document.body.classList.add("custom-cursor-active");
+    if (state.flashlight) document.body.classList.add("flashlight-on");
+
+    const dot = document.createElement("div");
+    dot.className = "cursor-dot";
+    const ring = document.createElement("div");
+    ring.className = "cursor-ring";
+    const overlay = document.createElement("div");
+    overlay.className = "flashlight-overlay";
+
+    document.body.append(dot, ring, overlay);
+
+    let mouseX = window.innerWidth / 2;
+    let mouseY = window.innerHeight / 2;
+    let ringX = mouseX;
+    let ringY = mouseY;
+
+    document.addEventListener("mousemove", (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      dot.style.left = `${mouseX}px`;
+      dot.style.top = `${mouseY}px`;
+      overlay.style.setProperty("--mx", `${mouseX}px`);
+      overlay.style.setProperty("--my", `${mouseY}px`);
+
+      const isInteractive = e.target.closest("button, a, select, label, [role='button'], .doc-card");
+      ring.classList.toggle("is-hover", Boolean(isInteractive));
+    });
+
+    // Регулировка радиуса луча фонарика колёсиком мыши (Shift + колёсико)
+    let lightRadius = Number(localStorage.getItem("flashlightRadius")) || 210;
+    overlay.style.setProperty("--light-radius", `${lightRadius}px`);
+
+    document.addEventListener("wheel", (e) => {
+      const isDark = document.documentElement.dataset.theme === "dark";
+      if (!isDark || !state.flashlight || !e.shiftKey) return;
+
+      e.preventDefault();
+      // Крутим вверх — расширяем луч, вниз — сужаем (от 90px до 550px)
+      const step = e.deltaY < 0 ? 25 : -25;
+      lightRadius = Math.min(550, Math.max(90, lightRadius + step));
+
+      overlay.style.setProperty("--light-radius", `${lightRadius}px`);
+      localStorage.setItem("flashlightRadius", String(lightRadius));
+    }, { passive: false });
+
+    const animateRing = () => {
+      ringX += (mouseX - ringX) * 0.35;
+      ringY += (mouseY - ringY) * 0.35;
+      ring.style.left = `${ringX}px`;
+      ring.style.top = `${ringY}px`;
+      requestAnimationFrame(animateRing);
+    };
+    animateRing();
+  }
   try {
     const authData = await api("/auth/me");
     state.user = authData.user;
