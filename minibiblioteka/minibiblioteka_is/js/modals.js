@@ -1,5 +1,3 @@
-// Модуль всплывающих уведомлений 
-
 const CONTAINER_ID = "toast-container";
 const DEFAULT_DURATION = 10000; // 10 секунд
 
@@ -22,6 +20,12 @@ function ensureContainer() {
  */
 export function showToast(message, type = "info", duration = DEFAULT_DURATION) {
   const container = ensureContainer();
+
+  // Проверка на дубликаты: если такое же уведомление уже висит на экране, не показываем новое
+  const existingMessages = Array.from(container.querySelectorAll(".toast-message"));
+  if (existingMessages.some(el => el.textContent === message)) {
+    return; 
+  }
 
   const toast = document.createElement("div");
   toast.className = `toast toast-${type}`;

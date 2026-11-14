@@ -63,8 +63,8 @@ function header() {
   return `
     <aside class="sidebar">
       <a class="brand" href="${isAdmin ? "admin_panel.html" : "duty_admin.html"}">
-        <span class="brand-mark">ИБ</span>
-        <span><b>Мини-библиотека</b><small>Инструкции</small></span>
+        <span class="brand-mark"></span>
+        <span><b>Мини-библиотека</b></span>
       </a>
 
       <p class="nav-label">РАБОЧЕЕ ПРОСТРАНСТВО</p>
@@ -115,7 +115,6 @@ function profileView() {
     </div>
 
     <div class="profile-grid">
-      <!-- Левая карточка -->
       <div class="profile-card">
         <div class="profile-section">
           <h3>Аватарка</h3>
@@ -140,15 +139,12 @@ function profileView() {
             <label>Новый пароль (минимум 10 символов)
               <input type="password" name="new_password" required minlength="10">
             </label>
-            
             <p class="muted hint-text">Пароли хранятся в виде необратимого хеша. Если забудете — придется сбрасывать.</p>
-            
             <button class="primary" type="submit">Сменить пароль</button>
           </form>
         </div>
       </div>
 
-      <!-- Правая карточка -->
       <div class="profile-card">
         <div class="profile-section">
           <h3>Данные профиля</h3>
@@ -432,10 +428,32 @@ function bind() {
   root.querySelector("#manage-categories")?.addEventListener("click", () => { state.showCategories = true; render(); });
   root.querySelectorAll("[data-close-cats]").forEach(el => el.addEventListener("click", () => { state.showCategories = false; render(); }));
   
+  // ОБНОВЛЕННАЯ ЛОГИКА СОХРАНЕНИЯ КАТЕГОРИИ
   root.querySelectorAll("[data-save-cat]").forEach(btn => {
     btn.addEventListener("click", async () => {
-      const id = btn.dataset.saveCat; const input = root.querySelector(`.cat-name[data-cat-id="${id}"]`);
-      try { await api(`/categories/${id}`, { method: "PUT", body: JSON.stringify({ name: input.value }) }); await refresh(); showToast("Переименовано", "success"); } catch (err) { showToast(err.message, "error"); }
+      const id = Number(btn.dataset.saveCat); 
+      const input = root.querySelector(`.cat-name[data-cat-id="${id}"]`);
+      const cat = state.cats.find(c => c.id === id);
+      
+      // Проверка: если поле пустое
+      if (!input.value.trim()) {
+        showToast("Название не может быть пустым", "error");
+        return;
+      }
+      
+      // Проверка: если название не изменилось — выводим ошибку и прерываем
+      if (cat && input.value.trim() === cat.name) {
+        showToast("Название не изменилось", "error");
+        return;
+      }
+
+      try { 
+        await api(`/categories/${id}`, { method: "PUT", body: JSON.stringify({ name: input.value.trim() }) }); 
+        await refresh(); 
+        showToast("Сохранения применились", "success"); 
+      } catch (err) { 
+        showToast(err.message, "error"); 
+      }
       render();
     });
   });
