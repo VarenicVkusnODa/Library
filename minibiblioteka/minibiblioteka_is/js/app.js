@@ -92,11 +92,10 @@ function header() {
 
     <main class="main">
       <header class="topbar">
-        <span><i class="status-dot"></i> Локальная система <span class="muted">/ LAN</span></span>
+        <span></span>
         <div class="top-actions">
           ${isAdmin ? '<button class="secondary" id="backup">Резервная копия</button>' : ""}
-          <button class="secondary theme-btn" id="theme-toggle">${isDark ? SUN_ICON : MOON_ICON}</button>
-          <span class="role-pill">${isAdmin ? "ADMIN" : "DUTY ADMIN"}</span>
+          <button class="secondary theme-btn" id="theme-toggle" aria-label="${isDark ? "Светлая тема" : "Тёмная тема"}">${isDark ? SUN_ICON : MOON_ICON}</button>
         </div>
       </header>
 
@@ -132,11 +131,21 @@ function profileView() {
         <h3 style="margin-top:30px;">Смена пароля</h3>
         <form id="change-password-form">
           <label>Текущий пароль
-            <input type="password" name="old_password" required>
+            <div style="position:relative;">
+              <input type="password" name="old_password" id="old-pass" required style="padding-right:40px;">
+              <button type="button" class="eye-btn" data-target="old-pass" title="Показать/скрыть">👁</button>
+            </div>
           </label>
           <label>Новый пароль (минимум 10 символов)
-            <input type="password" name="new_password" required minlength="10">
+            <div style="position:relative;">
+              <input type="password" name="new_password" id="new-pass" required minlength="10" style="padding-right:40px;">
+              <button type="button" class="eye-btn" data-target="new-pass" title="Показать/скрыть">👁</button>
+            </div>
           </label>
+          <div style="display:flex; gap:10px; margin-bottom:10px;">
+            <button type="button" class="secondary" id="generate-password" style="padding:8px 12px;">🎲 Сгенерировать пароль</button>
+          </div>
+          <p class="muted" style="font-size:12px; margin-top:0;">⚠ Пароли хранятся только в виде необратимого хеша. Если забудете — придется сбрасывать.</p>
           <button class="primary" type="submit">Сменить пароль</button>
         </form>
       </div>
@@ -148,7 +157,7 @@ function profileView() {
         <p><b>Роль:</b> ${state.user.role === "admin" ? "Администратор" : "Дежурный администратор"}</p>
 
         <h3 style="margin-top:40px; color:#c34655;">Удаление аккаунта</h3>
-        <p class="muted" style="font-size:12px;">Если вы удалите аккаунт, ваши инструкции будут переназначены другому администратору.</p>
+        ${isAdmin ? '<p class="muted" style="font-size:12px;">Если вы удалите аккаунт, ваши инструкции будут переназначены другому администратору.</p>' : ''}
         <button class="secondary danger" id="delete-self" style="margin-top:10px; color:#c34655; border-color:#c34655;">Удалить мой аккаунт навсегда</button>
       </div>
     </div>
@@ -284,22 +293,27 @@ function bind() {
     theme(); render();
   });
 
+  // БЭКАП
   root.querySelector("#backup")?.addEventListener("click", async () => {
     try {
       const res = await fetch("/api/backup", { method: "POST", credentials: "include" });
-      if (!res.ok) throw new Error("Ошибка");
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Ошибка при скачивании");
+      }
       const blob = await res.blob();
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = "library-backup.sqlite";
       a.click();
       showToast("Бэкап загружен", "success");
-    } catch { showToast("Не удалось скачать бэкап", "error"); }
+    } catch (err) {
+      showToast(err.message || "Не удалось скачать бэкап", "error");
+    }
   });
 
-  // --- ЛОГИКА ПРОФИЛЯ ---
+  // ЛОГИКА ПРОФИЛЯ
   if (state.view === "profile") {
-    // Загрузка аватарки
     root.querySelector("#avatar-upload")?.addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -326,7 +340,26 @@ function bind() {
       } catch (err) { showToast(err.message, "error"); }
     });
 
-    // Смена пароля
+    root.querySelectorAll(".eye-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const input = root.querySelector("#" + btn.dataset.target);
+        input.type = input.type === "password" ? "text" : "password";
+        btn.textContent = input.type === "password" ? "👁" : "🙈";
+      });
+    });
+
+    root.querySelector("#generate-password")?.addEventListener("click", () => {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%^&*";
+      let pwd = "";
+      for (let i = 0; i < 14; i++) pwd += chars[Math.floor(Math.random() * chars.length)];
+      const input = root.querySelector("#new-pass");
+      input.value = pwd;
+      input.type = "text";
+      const eyeBtn = root.querySelector('.eye-btn[data-target="new-pass"]');
+      if (eyeBtn) eyeBtn.textContent = "🙈";
+      showToast("Пароль сгенерирован и показан. Запишите его!", "info");
+    });
+
     root.querySelector("#change-password-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const payload = Object.fromEntries(new FormData(e.currentTarget));
@@ -334,10 +367,13 @@ function bind() {
         await api("/users/me/password", { method: "PUT", body: JSON.stringify(payload) });
         showToast("Пароль успешно изменен", "success");
         e.target.reset();
+        root.querySelectorAll(".eye-btn").forEach(b => {
+          b.textContent = "👁";
+          root.querySelector("#" + b.dataset.target).type = "password";
+        });
       } catch (err) { showToast(err.message, "error"); }
     });
 
-    // Удаление аккаунта
     root.querySelector("#delete-self")?.addEventListener("click", async () => {
       if (!confirm("Вы уверены? Это действие удалит ваш аккаунт навсегда.")) return;
       try {
@@ -348,7 +384,7 @@ function bind() {
     });
   }
 
-  // --- ОСТАЛЬНАЯ ЛОГИКА (КАТАЛОГ) ---
+  // ОСТАЛЬНАЯ ЛОГИКА
   root.querySelector("#search")?.addEventListener("input", async (e) => {
     state.query = e.target.value; await refresh(); render();
     const el = root.querySelector("#search"); el?.focus(); el?.setSelectionRange(state.query.length, state.query.length);
@@ -361,17 +397,21 @@ function bind() {
   });
 
   root.querySelector("#new-doc")?.addEventListener("click", () => { state.editing = { title: "", content: "", category_id: state.cats[0]?.id || "" }; state.view = "editor"; render(); });
+  
   root.querySelector("#new-category")?.addEventListener("click", async () => {
     const name = prompt("Название категории:"); if (!name?.trim()) return;
     try { await api("/categories", { method: "POST", body: JSON.stringify({ name }) }); await refresh(); showToast("Категория создана", "success"); } catch (err) { showToast(err.message, "error"); }
     render();
   });
+  
   root.querySelector("#edit-doc")?.addEventListener("click", () => { state.editing = { ...state.selected }; state.view = "editor"; render(); });
+  
   root.querySelector("#delete-doc")?.addEventListener("click", async () => {
     if (!confirm("Удалить?")) return;
     try { await api(`/instructions/${state.selected.id}`, { method: "DELETE" }); state.selected = null; await refresh(); showToast("Удалено", "success"); } catch (err) { showToast(err.message, "error"); }
     render();
   });
+  
   root.querySelector("#copy-doc")?.addEventListener("click", async () => { await navigator.clipboard.writeText(state.selected.content); showToast("Скопировано", "success"); });
 
   root.querySelectorAll("#cancel-edit").forEach(btn => btn.onclick = () => { state.view = "library"; render(); });
@@ -392,12 +432,14 @@ function bind() {
     try { await api("/users", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(e.currentTarget))) }); state.users = await api("/users"); showToast("Пользователь создан", "success"); } catch (err) { showToast(err.message, "error"); }
     render();
   });
+  
   root.querySelectorAll("[data-role-select]").forEach(select => {
     select.onchange = async () => {
       try { await api(`/users/${select.dataset.roleSelect}/role`, { method: "PUT", body: JSON.stringify({ role: select.value }) }); state.users = await api("/users"); showToast("Роль обновлена", "success"); } catch (err) { showToast(err.message, "error"); }
       render();
     };
   });
+  
   root.querySelectorAll("[data-delete-user]").forEach(btn => {
     btn.onclick = async () => {
       const target = state.users.find(x => x.id === Number(btn.dataset.deleteUser));
@@ -409,6 +451,7 @@ function bind() {
 
   root.querySelector("#manage-categories")?.addEventListener("click", () => { state.showCategories = true; render(); });
   root.querySelectorAll("[data-close-cats]").forEach(el => el.addEventListener("click", () => { state.showCategories = false; render(); }));
+  
   root.querySelectorAll("[data-save-cat]").forEach(btn => {
     btn.addEventListener("click", async () => {
       const id = btn.dataset.saveCat; const input = root.querySelector(`.cat-name[data-cat-id="${id}"]`);
@@ -416,6 +459,7 @@ function bind() {
       render();
     });
   });
+  
   root.querySelectorAll("[data-del-cat]").forEach(btn => {
     btn.addEventListener("click", async () => {
       const id = btn.dataset.delCat; const cat = state.cats.find(c => c.id === Number(id));

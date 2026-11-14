@@ -16,6 +16,7 @@ function applyTheme() {
   document.documentElement.dataset.theme = theme;
   const isDark = theme === "dark";
   themeButton.innerHTML = isDark ? SUN_ICON : MOON_ICON;
+  themeButton.setAttribute("aria-label", isDark ? "Светлая тема" : "Тёмная тема");
 }
 applyTheme();
 themeButton.addEventListener("click", () => {
