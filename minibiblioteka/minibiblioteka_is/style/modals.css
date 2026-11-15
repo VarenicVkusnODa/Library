@@ -109,11 +109,23 @@ button {
 }
 
 /*Стили для личного кабинета*/
+.profile-wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
 .profile-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.15fr 0.85fr;
   gap: 24px;
   align-items: start;
+}
+
+.profile-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 @media (max-width: 900px) {
@@ -125,22 +137,28 @@ button {
 .profile-card {
   background: var(--panel, #fff);
   border: 1px solid var(--line, #e5eaf1);
-  border-radius: 14px;
-  padding: 24px;
+  border-radius: 16px;
+  padding: 28px;
   display: flex;
   flex-direction: column;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+:root[data-theme="dark"] .profile-card {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
 }
 
 .profile-section h3 {
   margin-top: 0;
-  margin-bottom: 16px;
-  font-size: 18px;
+  margin-bottom: 18px;
+  font-size: 17px;
+  letter-spacing: -0.01em;
 }
 
 .profile-section.border-top {
   border-top: 1px solid var(--line, #e5eaf1);
-  margin-top: 24px;
-  padding-top: 24px;
+  margin-top: 26px;
+  padding-top: 26px;
 }
 
 .avatar-row {
@@ -153,7 +171,16 @@ button {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  align-items: flex-start;
+}
+
+.avatar-btns {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar-hint {
+  font-size: 12px;
 }
 
 .profile-form label {
@@ -167,7 +194,7 @@ button {
 
 .profile-form input {
   width: 100%;
-  padding: 12px 13px;
+  padding: 12px 14px;
   border: 1px solid var(--line, #e1e6ee);
   border-radius: 10px;
   background: var(--field, #fff);
@@ -175,9 +202,14 @@ button {
   outline: none;
 }
 
+.profile-form input:focus {
+  border-color: #6b91ed;
+  box-shadow: 0 0 0 3px #4778e51a;
+}
+
 .hint-text {
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.5;
   margin-top: 0;
   margin-bottom: 20px; 
 }
@@ -191,6 +223,7 @@ button {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 16px;
   padding: 14px 0;
   border-bottom: 1px solid var(--line, #f1f4f8);
   font-size: 14px;
@@ -205,26 +238,51 @@ button {
   padding-bottom: 0;
 }
 
-.info-row span {
+.info-row span:first-child {
   color: #7b8798;
 }
 
-.danger-zone {
-  margin-top: 32px;
-  padding-top: 0;
+.role-badge {
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(49, 95, 202, 0.1);
+  color: #315fca;
 }
 
-.danger-zone button.danger {
+:root[data-theme="dark"] .role-badge {
+  background: rgba(169, 194, 255, 0.14);
+  color: #a9c2ff;
+}
+
+.profile-danger-row {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.profile-danger-row button.danger {
   color: #c34655;
-  border-color: #c34655;
+  border-color: rgba(195, 70, 85, 0.45);
   background: transparent;
   transition: all 0.2s ease;
-  width: max-content;
 }
 
-.danger-zone button.danger:hover {
+.profile-danger-row button.danger:hover {
   background: #c34655;
   color: white;
+  border-color: #c34655;
+}
+
+:root[data-theme="dark"] .profile-danger-row button.danger {
+  color: #ff8e9b;
+  border-color: rgba(255, 142, 155, 0.35);
+}
+
+:root[data-theme="dark"] .profile-danger-row button.danger:hover {
+  background: #c34655;
+  color: white;
+  border-color: #c34655;
 }
 
 /* Аватарки */
@@ -261,11 +319,6 @@ button {
 /* Темная тема */
 :root[data-theme="dark"] .info-row {
   border-bottom-color: #303c4e;
-}
-
-:root[data-theme="dark"] .danger-zone button.danger:hover {
-  background: #ffb9c1;
-  color: #44252c;
 }
 
 :root[data-theme="dark"] .avatar {
@@ -393,7 +446,7 @@ button {
 }
 
 .page-heading {
-  padding-right: 54px;
+  padding-right: 110px;
 }
 
 @media (max-width: 1000px) {
@@ -409,6 +462,9 @@ button {
     top: 14px;
     right: 15px;
   }
+  .page-heading {
+    padding-right: 95px;
+  }
 }
 
 .content {
@@ -420,7 +476,7 @@ button {
 .modal-head {
   position: relative;
   justify-content: center !important;
-  min-height: 32px;
+  min-height: 36px;
 }
 
 .modal-head h3 {
@@ -433,16 +489,6 @@ button {
   right: 0;
   top: 50%;
   transform: translateY(-50%);
-}
-.modal-head {
-  position: relative;
-  justify-content: center !important;
-  min-height: 36px;
-}
-
-.modal-head h3 {
-  text-align: center;
-  margin: 0;
 }
 
 .modal-close {
@@ -477,7 +523,64 @@ button {
   justify-content: center;
 }
 
-/* ==================== MARKDOWN РЕДАКТОР И ПРОСМОТР ==================== */
+/*  УЛУЧШЕНИЯ КАТАЛОГА ИНСТРУКЦИЙ  */
+.search-box {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.search-box .search-icon {
+  position: absolute;
+  left: 14px;
+  color: #7b8798;
+  pointer-events: none;
+}
+
+.search-box input {
+  width: 100%;
+  padding-left: 40px !important;
+  padding-right: 36px !important;
+}
+
+.search-clear {
+  position: absolute;
+  right: 10px;
+  background: transparent;
+  border: none;
+  color: #7b8798;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.search-clear:hover {
+  background: var(--soft, #eef2f8);
+  color: inherit;
+}
+
+.layout {
+  align-items: stretch !important;
+  min-height: calc(100vh - 220px);
+}
+
+.doc-list,
+.reader {
+  display: flex;
+  flex-direction: column;
+}
+
+.doc-list .empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/*  MARKDOWN РЕДАКТОР И ПРОСМОТР  */
 .EasyMDEContainer .CodeMirror {
   background: var(--field, #fff);
   color: inherit;
@@ -486,6 +589,11 @@ button {
   border-bottom-right-radius: 10px;
   font-family: Consolas, "Courier New", monospace;
   font-size: 14px;
+}
+
+.EasyMDEContainer .CodeMirror-focused {
+  border-color: #6b91ed;
+  box-shadow: 0 0 0 3px #4778e51a;
 }
 
 .EasyMDEContainer .editor-toolbar {
@@ -505,6 +613,17 @@ button {
   border-color: var(--line, #e1e6ee);
 }
 
+.EasyMDEContainer .editor-toolbar.fullscreen,
+.CodeMirror-fullscreen,
+.editor-preview-side {
+  z-index: 60 !important;
+}
+
+.EasyMDEContainer .editor-statusbar {
+  color: var(--muted, #7b8798);
+  padding: 8px 4px 0;
+}
+
 /* Тёмная тема для EasyMDE */
 :root[data-theme="dark"] .CodeMirror-cursor {
   border-left-color: #e8edf5;
@@ -514,6 +633,44 @@ button {
 :root[data-theme="dark"] .editor-preview-side {
   background: var(--panel, #1b2535);
   color: #e8edf5;
+}
+
+/* Тёмная тема для Fullscreen и Side-by-Side */
+:root[data-theme="dark"] .EasyMDEContainer .editor-toolbar.fullscreen {
+  background: var(--panel, #1b2535) !important;
+  border-bottom: 1px solid var(--line, #303c4e) !important;
+}
+
+:root[data-theme="dark"] .EasyMDEContainer .editor-toolbar.fullscreen::before,
+:root[data-theme="dark"] .EasyMDEContainer .editor-toolbar.fullscreen::after {
+  display: none !important;
+}
+
+:root[data-theme="dark"] .EasyMDEContainer .editor-toolbar.fullscreen button {
+  color: #e8edf5 !important;
+}
+
+:root[data-theme="dark"] .EasyMDEContainer .editor-toolbar.fullscreen button.active,
+:root[data-theme="dark"] .EasyMDEContainer .editor-toolbar.fullscreen button:hover {
+  background: var(--soft, #243146) !important;
+  border-color: var(--line, #303c4e) !important;
+}
+
+:root[data-theme="dark"] .EasyMDEContainer .editor-toolbar.fullscreen i.separator {
+  border-left-color: #303c4e !important;
+  border-right-color: #303c4e !important;
+}
+
+:root[data-theme="dark"] .CodeMirror-fullscreen {
+  background: var(--field, #131c2a) !important;
+  color: #e8edf5 !important;
+  border-right: 1px solid var(--line, #303c4e) !important;
+}
+
+:root[data-theme="dark"] .editor-preview-side {
+  background: var(--panel, #1b2535) !important;
+  color: #e8edf5 !important;
+  border-left: 1px solid var(--line, #303c4e) !important;
 }
 
 /* Стили отрендеренного Markdown в окне чтения */
@@ -565,7 +722,7 @@ button {
   white-space: normal;
 }
 
-/* ==================== ИСПРАВЛЕНИЕ РАСТЯГИВАНИЯ РЕДАКТОРА ==================== */
+/*  ИСПРАВЛЕНИЕ РАСТЯГИВАНИЯ РЕДАКТОРА  */
 .main,
 .content,
 .editor,
@@ -584,9 +741,119 @@ button {
   max-width: 100%;
 }
 
-/* Принудительный перенос сверхдлинных слов без пробелов */
 .EasyMDEContainer .CodeMirror-wrap pre.CodeMirror-line,
 .EasyMDEContainer .CodeMirror-wrap pre.CodeMirror-line-like {
   word-break: break-word;
   overflow-wrap: anywhere;
+}
+
+/* ЦЕНТРИРОВАНИЕ И ШАБЛОНЫ РЕДАКТОРА */
+.editor-wrap {
+  width: 100%;
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+.editor-wrap .page-heading {
+  padding-right: 0;
+}
+
+.editor {
+  max-width: 100% !important;
+  width: 100%;
+  margin: 0 auto 22px !important;
+  padding: 28px !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+:root[data-theme="dark"] .editor {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+}
+
+.editor-top-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 18px;
+}
+
+.editor-field {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 20px;
+}
+
+.editor-toolbar-top {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.template-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--primary, #315fca);
+  background: rgba(49, 95, 202, 0.08);
+  border: 1px solid rgba(49, 95, 202, 0.22);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.template-pill-btn:hover {
+  background: rgba(49, 95, 202, 0.15);
+  border-color: rgba(49, 95, 202, 0.4);
+  transform: translateY(-1px);
+}
+
+:root[data-theme="dark"] .template-pill-btn {
+  color: #a9c2ff;
+  background: rgba(169, 194, 255, 0.1);
+  border-color: rgba(169, 194, 255, 0.25);
+}
+
+:root[data-theme="dark"] .template-pill-btn:hover {
+  background: rgba(169, 194, 255, 0.18);
+  border-color: rgba(169, 194, 255, 0.45);
+}
+
+.editor .form-actions {
+  padding-top: 16px;
+  border-top: 1px solid var(--line, #e5eaf1);
+}
+
+:root[data-theme="dark"] .editor .form-actions {
+  border-top-color: #303c4e;
+}
+
+@media (max-width: 768px) {
+  .editor-top-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+.doc-list {
+  position: relative;
+}
+
+.doc-list .empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: -36px; 
+}
+
+.reader .reader-placeholder {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }

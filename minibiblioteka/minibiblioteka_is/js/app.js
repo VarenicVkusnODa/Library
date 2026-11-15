@@ -6,13 +6,34 @@ import DOMPurify from "dompurify";
 import { showToast } from "./modals.js";
 import "../style/dbd.css";
 
-
 const root = document.querySelector("#app");
 const isAdmin = root.dataset.role === "admin";
 
 const SUN_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`;
 const MOON_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`;
-const FLASHLIGHT_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"/><line x1="6" y1="6" x2="18" y2="6"/><line x1="12" y1="12" x2="12" y2="14"/></svg>`
+const FLASHLIGHT_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"/><line x1="6" y1="6" x2="18" y2="6"/><line x1="12" y1="12" x2="12" y2="14"/></svg>`;
+const TEMPLATE_ICON = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>`;
+
+const INSTRUCTION_TEMPLATE = `## Описание проблемы
+Кратко опишите симптомы, код ошибки или ситуацию, при которой возникает инцидент.
+
+## Диагностика
+1. Проверьте статус службы:
+\`\`\`bash
+systemctl status <имя_службы>
+\`\`\`
+2. Изучите журналы логов на наличие ошибок:
+\`\`\`bash
+journalctl -u <имя_службы> -n 50 --no-pager
+\`\`\`
+
+## Решение
+Пошаговый алгоритм устранения неисправности:
+- **Шаг 1:** ...
+- **Шаг 2:** ...
+
+## Проверка работоспособности
+Убедитесь, что сервис отвечает корректно и ошибки в логах больше не появляются.`;
 
 const state = {
   user: null,
@@ -100,7 +121,7 @@ function header() {
       </div>
     </aside>
 
-      <main class="main">
+    <main class="main">
       <div class="floating-controls">
         ${isDark ? `<button class="secondary theme-btn flashlight-btn ${state.flashlight ? "active" : ""}" id="flashlight-toggle" title="${state.flashlight ? "Выключить фонарик" : "Включить фонарик"}" aria-label="Фонарик">${FLASHLIGHT_ICON}</button>` : ""}
         <button class="secondary theme-btn floating-theme-btn" id="theme-toggle" aria-label="${isDark ? "Светлая тема" : "Тёмная тема"}">${isDark ? SUN_ICON : MOON_ICON}</button>
@@ -112,57 +133,63 @@ function header() {
 
 function profileView() {
   return `
-    <div class="page-heading">
-      <div>
-        <p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p>
-        <h1>Настройки профиля</h1>
-      </div>
-    </div>
-
-    <div class="profile-grid">
-      <div class="profile-card">
-        <div class="profile-section">
-          <h3>Аватарка</h3>
-          <div class="avatar-row">
-            <div class="avatar large">
-              ${state.user.avatar ? `<img src="${state.user.avatar}" class="avatar-img">` : esc((state.user.login || "?")[0].toUpperCase())}
-            </div>
-            <div class="avatar-actions">
-              <input type="file" id="avatar-upload" accept="image/*" style="display:none">
-              <button class="secondary" onclick="document.getElementById('avatar-upload').click()">Загрузить фото</button>
-              ${state.user.avatar ? '<button class="text-btn danger" id="avatar-remove">Удалить фото</button>' : ''}
-            </div>
-          </div>
-        </div>
-
-        <div class="profile-section border-top">
-          <h3>Смена пароля</h3>
-          <form id="change-password-form" class="profile-form">
-            <label>Текущий пароль
-              <input type="password" name="old_password" required>
-            </label>
-            <label>Новый пароль (минимум 10 символов)
-              <input type="password" name="new_password" required minlength="10">
-            </label>
-            <p class="muted hint-text">Пароли хранятся в виде необратимого хеша. Если забудете — придется сбрасывать.</p>
-            <button class="primary" type="submit">Сменить пароль</button>
-          </form>
+    <div class="profile-wrap">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p>
+          <h1>Настройки профиля</h1>
         </div>
       </div>
 
-      <div class="profile-card">
-        <div class="profile-section">
-          <h3>Данные профиля</h3>
-          <div class="info-list">
-            <div class="info-row"><span>Логин</span> <b>${esc(state.user.login)}</b></div>
-            <div class="info-row"><span>ФИО</span> <b>${esc(state.user.full_name || "Не указано")}</b></div>
-            <div class="info-row"><span>Роль</span> <b>${state.user.role === "admin" ? "Администратор" : "Дежурный администратор"}</b></div>
+      <div class="profile-grid">
+        <div class="profile-card">
+          <div class="profile-section">
+            <h3>Аватарка</h3>
+            <div class="avatar-row">
+              <div class="avatar large">
+                ${state.user.avatar ? `<img src="${state.user.avatar}" class="avatar-img">` : esc((state.user.login || "?")[0].toUpperCase())}
+              </div>
+              <div class="avatar-actions">
+                <div class="avatar-btns">
+                  <input type="file" id="avatar-upload" accept="image/*" style="display:none">
+                  <button class="secondary" onclick="document.getElementById('avatar-upload').click()">Загрузить фото</button>
+                  ${state.user.avatar ? '<button class="text-btn danger" id="avatar-remove">Удалить</button>' : ''}
+                </div>
+                <span class="muted avatar-hint">PNG, JPG или WebP до 5 МБ</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-section border-top">
+            <h3>Смена пароля</h3>
+            <form id="change-password-form" class="profile-form">
+              <label>Текущий пароль
+                <input type="password" name="old_password" required>
+              </label>
+              <label>Новый пароль (минимум 10 символов)
+                <input type="password" name="new_password" required minlength="10">
+              </label>
+              <p class="muted hint-text">Пароли хранятся в виде необратимого хеша. Если забудете — потребуется сброс.</p>
+              <button class="primary" type="submit">Сменить пароль</button>
+            </form>
           </div>
         </div>
 
-        <div class="profile-section danger-zone">
-          ${isAdmin ? '<p class="muted" style="font-size:13px; margin-top:0; margin-bottom:12px;">При удалении аккаунта ваши инструкции будут переназначены другому администратору.</p>' : ''}
-          <button class="secondary danger" id="delete-self">Удалить мой аккаунт навсегда</button>
+        <div class="profile-side">
+          <div class="profile-card">
+            <div class="profile-section">
+              <h3>Данные профиля</h3>
+              <div class="info-list">
+                <div class="info-row"><span>Логин</span> <b>${esc(state.user.login)}</b></div>
+                <div class="info-row"><span>ФИО</span> <b>${esc(state.user.full_name || "Не указано")}</b></div>
+                <div class="info-row"><span>Роль</span> <span class="role-badge">${state.user.role === "admin" ? "Администратор" : "Дежурный администратор"}</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="profile-danger-row">
+            <button class="secondary danger" id="delete-self">Удалить мой аккаунт навсегда</button>
+          </div>
         </div>
       </div>
     </div>
@@ -183,7 +210,6 @@ function libraryView() {
     </button>
   `).join("") : `<div class="empty"><b>Инструкции не найдены</b></div>`;
 
-  //Markdown 
   const renderedMarkdown = state.selected 
     ? DOMPurify.sanitize(marked.parse(state.selected.content || "")) 
     : "";
@@ -200,9 +226,9 @@ function libraryView() {
   ` : `<div class="reader-placeholder"><div class="placeholder-icon">▤</div><h3>Выберите инструкцию</h3></div>`;
 
   const categoriesModal = state.showCategories ? `
-    <div class="modal-backdrop" data-close-cats>
-      <div class="modal" onclick="event.stopPropagation()">
-        <div class="modal-head"><h3>Категории</h3> <button class="modal-close" data-close-cats>✕</button></div>
+  <div class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head"><h3>Категории</h3> <button class="modal-close" data-close-cats>✕</button></div>
         <div style="display:flex; gap:8px; margin-bottom:14px;">
           <input class="cat-name" id="new-category-input" placeholder="Новая категория..." maxlength="100">
           <button class="primary" id="new-category">Добавить</button>
@@ -225,7 +251,11 @@ function libraryView() {
       <div><p class="eyebrow">БАЗА ЗНАНИЙ</p><h1>Каталог инструкций</h1></div>
     </div>
     <div class="toolbar">
-      <input id="search" placeholder="Поиск..." value="${esc(state.query)}">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="search" placeholder="Поиск..." value="${esc(state.query)}">
+        ${state.query ? '<button type="button" class="search-clear" id="clear-search" aria-label="Очистить">✕</button>' : ""}
+      </div>
       <select id="category"><option value="">Все категории</option>${categoryOptions}</select>
       ${isAdmin ? '<button class="secondary" id="manage-categories">Категории</button>' : ""}
       ${isAdmin ? '<button class="primary" id="new-doc">Новая инструкция</button>' : ""}
@@ -237,7 +267,6 @@ function libraryView() {
     ${categoriesModal}
   `;
 }
-
 
 function usersView() {
   const userRows = state.users.map(u => `
@@ -287,13 +316,38 @@ function editorView() {
   const e = state.editing || { title: "", content: "", category_id: state.cats[0]?.id || "" };
   const categoryOptions = state.cats.map(c => `<option value="${c.id}" ${String(c.id) === String(e.category_id) ? "selected" : ""}>${esc(c.name)}</option>`).join("");
   return `
-    <div class="page-heading"><div><p class="eyebrow">УПРАВЛЕНИЕ</p><h1>${e.id ? "Редактирование" : "Новая инструкция"}</h1></div><button class="secondary" id="cancel-edit">Назад</button></div>
-    <form class="editor" id="save-doc">
-      <label>Название<input name="title" required maxlength="200" value="${esc(e.title)}"></label>
-      <label>Категория<select name="category_id" required>${categoryOptions}</select></label>
-      <label>Текст<textarea name="content" rows="18" required>${esc(e.content)}</textarea></label>
-      <div class="form-actions"><button class="secondary" type="button" id="cancel-edit">Отмена</button><button class="primary">Сохранить</button></div>
-    </form>
+    <div class="editor-wrap">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">УПРАВЛЕНИЕ</p>
+          <h1>${e.id ? "Редактирование инструкции" : "Новая инструкция"}</h1>
+        </div>
+        <button class="secondary" id="cancel-edit">← Назад</button>
+      </div>
+      <form class="editor" id="save-doc">
+        <div class="editor-top-grid">
+          <label>Название
+            <input name="title" required maxlength="200" value="${esc(e.title)}">
+          </label>
+          <label>Категория
+            <select name="category_id" required>${categoryOptions}</select>
+          </label>
+        </div>
+        <div class="editor-field">
+          <div class="editor-toolbar-top">
+            <button type="button" class="template-pill-btn" id="insert-template">
+              ${TEMPLATE_ICON}
+              <span>Вставить шаблон</span>
+            </button>
+          </div>
+          <textarea name="content" rows="18" required>${esc(e.content)}</textarea>
+        </div>
+        <div class="form-actions">
+          <button class="secondary" type="button" id="cancel-edit">Отмена</button>
+          <button class="primary">Сохранить инструкцию</button>
+        </div>
+      </form>
+    </div>
   `;
 }
 
@@ -323,9 +377,34 @@ function bind() {
         "preview", "side-by-side", "fullscreen"
       ]
     });
+
+    const draftKey = state.editing?.id ? `draft_doc_${state.editing.id}` : "draft_doc_new";
+    const savedDraft = localStorage.getItem(draftKey);
+
+    if (savedDraft && !state.editing?.content) {
+      mdeInstance.value(savedDraft);
+      showToast("Восстановлен несохранённый черновик", "info");
+    }
+
+    mdeInstance.codemirror.on("change", () => {
+      localStorage.setItem(draftKey, mdeInstance.value());
+    });
+
+    root.querySelector("#insert-template")?.addEventListener("click", () => {
+      const current = mdeInstance.value();
+      if (current.trim() && !confirm("Вставить типовой шаблон в конец текущего текста?")) {
+        return;
+      }
+      const nextValue = current.trim() ? `${current.trim()}
+
+${INSTRUCTION_TEMPLATE}` : INSTRUCTION_TEMPLATE;
+      mdeInstance.value(nextValue);
+      mdeInstance.codemirror.focus();
+      showToast("Шаблон добавлен", "info");
+    });
   }
 
-   root.querySelector(".brand")?.addEventListener("click", (e) => {
+  root.querySelector(".brand")?.addEventListener("click", (e) => {
     e.preventDefault();
     state.view = "library";
     state.selected = null;
@@ -357,7 +436,6 @@ function bind() {
     showToast(state.flashlight ? "Фонарик включён" : "Фонарик выключен", "info");
     render();
   });
-
 
   // БЭКАП
   root.querySelector("#backup")?.addEventListener("click", async () => {
@@ -431,6 +509,13 @@ function bind() {
     const el = root.querySelector("#search"); el?.focus(); el?.setSelectionRange(state.query.length, state.query.length);
   });
 
+  root.querySelector("#clear-search")?.addEventListener("click", async () => {
+    state.query = "";
+    await refresh();
+    render();
+    root.querySelector("#search")?.focus();
+  });
+
   root.querySelector("#category")?.addEventListener("change", async (e) => { state.categoryId = e.target.value; await refresh(); render(); });
 
   root.querySelectorAll("[data-open]").forEach(btn => {
@@ -439,7 +524,7 @@ function bind() {
 
   root.querySelector("#new-doc")?.addEventListener("click", () => { state.editing = { title: "", content: "", category_id: state.cats[0]?.id || "" }; state.view = "editor"; render(); });
   
-    root.querySelector("#new-category")?.addEventListener("click", async () => {
+  root.querySelector("#new-category")?.addEventListener("click", async () => {
     const name = root.querySelector("#new-category-input")?.value; if (!name?.trim()) return;
     try { await api("/categories", { method: "POST", body: JSON.stringify({ name }) }); await refresh(); showToast("Категория создана", "success"); } catch (err) { showToast(err.message, "error"); }
     render();
@@ -462,7 +547,18 @@ function bind() {
   
   root.querySelector("#copy-doc")?.addEventListener("click", async () => { await navigator.clipboard.writeText(state.selected.content); showToast("Скопировано", "success"); });
 
-  root.querySelectorAll("#cancel-edit").forEach(btn => btn.onclick = () => { state.view = "library"; render(); });
+  root.querySelectorAll("#cancel-edit").forEach(btn => {
+    btn.onclick = () => {
+      const currentContent = mdeInstance ? mdeInstance.value() : "";
+      const initialContent = state.editing?.content || "";
+      if (currentContent.trim() !== initialContent.trim()) {
+        if (!confirm("У вас есть несохранённые изменения. Точно выйти?")) return;
+      }
+      state.view = "library";
+      state.editing = null;
+      render();
+    };
+  });
 
   root.querySelector("#save-doc")?.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -470,20 +566,25 @@ function bind() {
       const form = Object.fromEntries(new FormData(e.currentTarget));
       form.category_id = Number(form.category_id);
 
-      // Забираем текст из Markdown-редактора
       if (mdeInstance) {
         form.content = mdeInstance.value();
       }
 
-      // Проверяем, что текст не пустой
       if (!form.content || !form.content.trim()) {
         showToast("Текст инструкции не может быть пустым", "error");
         return;
       }
 
+      const draftKey = state.editing?.id ? `draft_doc_${state.editing.id}` : "draft_doc_new";
+
       if (state.editing.id) await api(`/instructions/${state.editing.id}`, { method: "PUT", body: JSON.stringify(form) });
       else await api("/instructions", { method: "POST", body: JSON.stringify(form) });
-      state.view = "library"; state.editing = null; await refresh(); showToast("Сохранено", "success");
+
+      localStorage.removeItem(draftKey);
+      state.view = "library";
+      state.editing = null;
+      await refresh();
+      showToast("Сохранено", "success");
     } catch (err) { showToast(err.message, "error"); }
     render();
   });
@@ -583,7 +684,6 @@ function bind() {
       ring.classList.toggle("is-hover", Boolean(isInteractive));
     });
 
-    // Регулировка радиуса луча фонарика колёсиком мыши (Shift + колёсико)
     let lightRadius = Number(localStorage.getItem("flashlightRadius")) || 210;
     overlay.style.setProperty("--light-radius", `${lightRadius}px`);
 
@@ -592,7 +692,6 @@ function bind() {
       if (!isDark || !state.flashlight || !e.shiftKey) return;
 
       e.preventDefault();
-      // Крутим вверх — расширяем луч, вниз — сужаем (от 90px до 550px)
       const step = e.deltaY < 0 ? 25 : -25;
       lightRadius = Math.min(550, Math.max(90, lightRadius + step));
 
@@ -621,9 +720,9 @@ function bind() {
     location.href = "/";
   }
   document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && state.showCategories) {
-    state.showCategories = false;
-    render();
-  }
-});
+    if (e.key === "Escape" && state.showCategories) {
+      state.showCategories = false;
+      render();
+    }
+  });
 })();
