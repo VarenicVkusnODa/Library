@@ -14,7 +14,8 @@
     
     <!-- Форма Входа -->
     <form class="login-card" id="login-form" novalidate>
-      <div class="brand-mark" aria-label="Место для логотипа"><span></span></div>
+      <div class="brand-mark">
+    </div>
       <h1>Мини-библиотека<br>инструкций</h1>
       <p class="muted auth-description">Войдите, чтобы перейти к каталогу инструкций</p>
 
@@ -31,11 +32,9 @@
 
     <!-- Форма Восстановления -->
     <form class="login-card" id="reset-form" style="display: none;" novalidate>
-      <div class="brand-mark" aria-label="Восстановление"><span></span></div>
-      <p class="eyebrow">ВОССТАНОВЛЕНИЕ ДОСТУПА</p>
+    <div class="brand-mark">
+    </div>
       <h1>Новый пароль</h1>
-      <p class="muted auth-description">Введите логин и придумайте новый пароль</p>
-
       <label for="reset-login">Логин</label>
       <input id="reset-login" name="login" autocomplete="username" placeholder="Ваш логин" required>
 
@@ -46,7 +45,6 @@
       <button class="primary wide" id="reset-submit" type="submit">Сбросить пароль</button>
       <button type="button" class="text-btn" id="show-login-btn" style="margin-top:10px; width:100%;">Вернуться ко входу</button>
     </form>
-
   </main>
   <script type="module" src="/js/authorization.js"></script>
 </body>

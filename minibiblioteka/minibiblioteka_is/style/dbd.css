@@ -1,4 +1,4 @@
-/* ==================== СОВРЕМЕННЫЙ КУРСОР И ФОНАРИК (DbD) ==================== */
+/* КУРСОР И ФОНАРИК */
 @media (hover: hover) and (pointer: fine) {
   html,
   body,
@@ -90,7 +90,6 @@ body.custom-cursor-active .cursor-ring {
   opacity: 1;
 }
 
-/* Тёплое свечение курсора при активном фонарике в тёмной теме */
 :root[data-theme="dark"] body.flashlight-on .cursor-dot {
   background: #ffd166;
   box-shadow: 0 0 12px #ffd166;
@@ -101,7 +100,6 @@ body.custom-cursor-active .cursor-ring {
   box-shadow: 0 0 24px rgba(255, 209, 102, 0.25);
 }
 
-/* Контейнер кнопок в правом верхнем углу (Фонарик + Тема) */
 .floating-controls {
   position: fixed;
   top: 24px;

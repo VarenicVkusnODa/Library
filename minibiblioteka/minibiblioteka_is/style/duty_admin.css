@@ -73,9 +73,7 @@ button, input, select, textarea { font: inherit; }
 button { cursor: pointer; border: 0; }
 button:disabled { opacity: .45; cursor: not-allowed; }
 
-/* ============================================================
-   ЭКРАН ВХОДА
-   ============================================================ */
+/*ЭКРАН ВХОДА*/
 .login-wrap {
   min-height: 100vh;
   display: grid;
@@ -121,9 +119,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 
 .muted, .hint { color: var(--muted); }
 
-/* ============================================================
-   ФОРМЫ
-   ============================================================ */
+/* ФОРМЫ*/
 .login-card label,
 .editor label,
 .user-create label {
@@ -161,9 +157,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
-/* ============================================================
-   КНОПКИ
-   ============================================================ */
+/*КНОПКИ */
 .primary, .secondary { padding: 11px 16px; border-radius: 10px; font-weight: 700; }
 
 .primary { background: var(--brand); color: #fff; }
@@ -189,9 +183,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 
 .message { color: var(--danger); min-height: 18px; font-size: 13px; }
 
-/* ============================================================
-   КАРКАС ПРИЛОЖЕНИЯ
-   ============================================================ */
+/*КАРКАС ПРИЛОЖЕНИЯ */
 .app-shell { min-height: 100vh; }
 
 .sidebar {
@@ -298,9 +290,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 
 .content { padding: 34px; max-width: 1500px; margin: auto; }
 
-/* ============================================================
-   ЗАГОЛОВОК / ТУЛБАР / СЕТКА
-   ============================================================ */
+/* ЗАГОЛОВОК / ТУЛБАР / СЕТКА */
 .page-heading {
   display: flex;
   align-items: center;
@@ -329,9 +319,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   border-radius: 14px;
 }
 
-/* ============================================================
-   СПИСОК ДОКУМЕНТОВ
-   ============================================================ */
+/* СПИСОК ДОКУМЕНТОВ */
 .doc-list { padding: 17px; }
 
 .section-top {
@@ -371,9 +359,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .doc-info b { font-size: 13px; }
 .doc-info span, .doc-info small { font-size: 11px; color: var(--muted); }
 
-/* ============================================================
-   ПРОСМОТР ДОКУМЕНТА
-   ============================================================ */
+/* ПРОСМОТР ДОКУМЕНТА*/
 .reader { min-height: 430px; padding: 25px; }
 
 .reader-head { display: flex; justify-content: space-between; align-items: center; }
@@ -441,9 +427,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 
 .empty b { color: inherit; }
 
-/* ============================================================
-   ПОЛЬЗОВАТЕЛИ / РЕДАКТОР
-   ============================================================ */
+/* ПОЛЬЗОВАТЕЛИ / РЕДАКТОР*/
 .user-create, .editor { padding: 22px; margin-bottom: 22px; }
 
 .user-create h3 { margin: 0 0 15px; }
@@ -458,9 +442,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .user-create label { font-size: 12px; }
 .user-create button { margin-top: 4px; }
 
-/* ============================================================
-   ТАБЛИЦА
-   ============================================================ */
+/* ТАБЛИЦА */
 .table-wrap { overflow: auto; }
 
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -489,9 +471,7 @@ tr:last-child td { border-bottom: 0; }
 
 .form-actions { display: flex; justify-content: flex-end; gap: 10px; }
 
-/* ============================================================
-   АЛЕРТЫ
-   ============================================================ */
+/* АЛЕРТЫ*/
 .alert {
   padding: 12px 15px;
   border-radius: 9px;
@@ -506,9 +486,7 @@ tr:last-child td { border-bottom: 0; }
 .alert.error { background: var(--danger-bg); color: var(--danger-text); }
 .alert.success { background: var(--success-bg); color: var(--success-text); }
 
-/* ============================================================
-   КНОПКА ТЕМЫ
-   ============================================================ */
+/* КНОПКА ТЕМЫ*/
 .theme-btn {
   display: inline-flex;
   align-items: center;
@@ -522,9 +500,7 @@ tr:last-child td { border-bottom: 0; }
 
 .theme-btn svg { display: block; }
 
-/* ============================================================
-   МОДАЛКИ / КАТЕГОРИИ
-   ============================================================ */
+/*МОДАЛКИ / КАТЕГОРИИ*/
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -577,9 +553,7 @@ tr:last-child td { border-bottom: 0; }
 .cat-count { font-size: 12px; white-space: nowrap; }
 .cat-row .text-btn[disabled] { opacity: .4; cursor: not-allowed; }
 
-/* ============================================================
-   АДАПТИВ
-   ============================================================ */
+/* АДАПТИВ */
 @media (max-width: 1000px) {
   .sidebar { width: 220px; }
   .main { margin-left: 220px; }

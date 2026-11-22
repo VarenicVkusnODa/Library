@@ -3,16 +3,24 @@ import "easymde/dist/easymde.min.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import { marked } from "marked";
 import DOMPurify from "dompurify";
-import { showToast } from "./modals.js";
+import { showToast, showConfirm } from "./modals.js";
 import "../style/dbd.css";
 
 const root = document.querySelector("#app");
 const isAdmin = root.dataset.role === "admin";
 
-const SUN_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`;
-const MOON_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`;
-const FLASHLIGHT_ICON = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"/><line x1="6" y1="6" x2="18" y2="6"/><line x1="12" y1="12" x2="12" y2="14"/></svg>`;
-const TEMPLATE_ICON = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>`;
+const ICONS = {
+  sun: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>`,
+  moon: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`,
+  flashlight: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"/><line x1="6" y1="6" x2="18" y2="6"/><line x1="12" y1="12" x2="12" y2="14"/></svg>`,
+  template: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>`,
+  edit: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>`,
+  trash: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`,
+  search: `<svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`,
+  copy: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+  check: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+  chevron: `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`
+};
 
 const INSTRUCTION_TEMPLATE = `## Описание проблемы
 Кратко опишите симптомы, код ошибки или ситуацию, при которой возникает инцидент.
@@ -37,58 +45,78 @@ journalctl -u <имя_службы> -n 50 --no-pager
 
 const state = {
   user: null,
-  cats: [],
+  categories: [],
   docs: [],
   users: [],
-  selected: null,
+  selectedDoc: null,
   view: root.dataset.view || "library",
   query: "",
   categoryId: "",
-  editing: null,
-  showCategories: false,
+  editingDoc: null,
+  showCategoriesModal: false,
   flashlight: localStorage.getItem("flashlight") === "true"
 };
 
-const esc = (s) =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  }[c]));
+let mdeInstance = null;
+let searchTimer = null;
+
+const escapeHtml = (str) =>
+  String(str ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[char]));
 
 async function api(url, options = {}) {
-  const res = await fetch("/api" + url, {
+  const res = await fetch(`/api${url}`, {
     credentials: "include",
-    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    headers: { "Content-Type": "application/json", ...options.headers },
     ...options
   });
-  const isJson = (res.headers.get("content-type") || "").includes("json");
+
+  const isJson = res.headers.get("content-type")?.includes("json");
   const data = isJson ? await res.json() : null;
-  if (!res.ok) throw Error(data?.error || "Ошибка запроса");
+
+  if (!res.ok) {
+    throw new Error(data?.error || "Ошибка запроса");
+  }
   return data;
 }
 
-const theme = () => {
+function applyTheme() {
   document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";
-};
+}
 
-async function refresh() {
-  const [cats, docs] = await Promise.all([
+async function loadLibraryData() {
+  const params = new URLSearchParams({
+    q: state.query,
+    categoryId: state.categoryId
+  });
+  const [categories, docs] = await Promise.all([
     api("/categories"),
-    api(`/instructions?q=${encodeURIComponent(state.query)}&categoryId=${state.categoryId}`)
+    api(`/instructions?${params}`)
   ]);
-  state.cats = cats;
+  state.categories = categories;
   state.docs = docs;
 }
 
-function header() {
-  const activeView =
-    state.view === "users" ? usersView() :
-    state.view === "profile" ? profileView() :
-    state.view === "editor" ? editorView() : libraryView();
+//  ШАБЛОНЫ ПРЕДСТАВЛЕНИЙ 
 
+function renderLayout() {
+  const views = {
+    users: renderUsersView,
+    profile: renderProfileView,
+    editor: renderEditorView,
+    library: renderLibraryView
+  };
+
+  const activeContent = (views[state.view] || renderLibraryView)();
   const isDark = document.documentElement.dataset.theme === "dark";
-  const avatarHtml = state.user.avatar 
-    ? `<img src="${state.user.avatar}" alt="avatar" class="avatar-img">` 
-    : esc((state.user.login || "?")[0].toUpperCase());
+  const avatarHtml = state.user.avatar
+    ? `<img src="${state.user.avatar}" alt="avatar" class="avatar-img">`
+    : escapeHtml((state.user.login || "?")[0].toUpperCase());
 
   return `
     <aside class="sidebar">
@@ -113,7 +141,7 @@ function header() {
         <div class="user-chip" style="cursor:pointer" data-view="profile">
           <span class="avatar">${avatarHtml}</span>
           <span>
-            <b>${esc(state.user.full_name || state.user.login)}</b>
+            <b>${escapeHtml(state.user.full_name || state.user.login)}</b>
             <small>${isAdmin ? "Администратор" : "Дежурный администратор"}</small>
           </span>
         </div>
@@ -123,15 +151,23 @@ function header() {
 
     <main class="main">
       <div class="floating-controls">
-        ${isDark ? `<button class="secondary theme-btn flashlight-btn ${state.flashlight ? "active" : ""}" id="flashlight-toggle" title="${state.flashlight ? "Выключить фонарик" : "Включить фонарик"}" aria-label="Фонарик">${FLASHLIGHT_ICON}</button>` : ""}
-        <button class="secondary theme-btn floating-theme-btn" id="theme-toggle" aria-label="${isDark ? "Светлая тема" : "Тёмная тема"}">${isDark ? SUN_ICON : MOON_ICON}</button>
+        <button class="secondary theme-btn flashlight-btn ${state.flashlight ? "active" : ""}" id="flashlight-toggle" title="${state.flashlight ? "Выключить фонарик" : "Включить фонарик"}" aria-label="Фонарик">
+          ${ICONS.flashlight}
+        </button>
+        <button class="secondary theme-btn floating-theme-btn" id="theme-toggle" aria-label="${isDark ? "Светлая тема" : "Тёмная тема"}">
+          ${isDark ? ICONS.sun : ICONS.moon}
+        </button>
       </div>
-      <section class="content">${activeView}</section>
+      <section class="content">${activeContent}</section>
     </main>
   `;
 }
 
-function profileView() {
+function renderProfileView() {
+  const avatarHtml = state.user.avatar
+    ? `<img src="${state.user.avatar}" class="avatar-img">`
+    : escapeHtml((state.user.login || "?")[0].toUpperCase());
+
   return `
     <div class="profile-wrap">
       <div class="page-heading">
@@ -146,14 +182,12 @@ function profileView() {
           <div class="profile-section">
             <h3>Аватарка</h3>
             <div class="avatar-row">
-              <div class="avatar large">
-                ${state.user.avatar ? `<img src="${state.user.avatar}" class="avatar-img">` : esc((state.user.login || "?")[0].toUpperCase())}
-              </div>
+              <div class="avatar large">${avatarHtml}</div>
               <div class="avatar-actions">
                 <div class="avatar-btns">
-                  <input type="file" id="avatar-upload" accept="image/*" style="display:none">
-                  <button class="secondary" onclick="document.getElementById('avatar-upload').click()">Загрузить фото</button>
-                  ${state.user.avatar ? '<button class="text-btn danger" id="avatar-remove">Удалить</button>' : ''}
+                  <input type="file" id="avatar-upload" accept="image/*" hidden>
+                  <button type="button" class="secondary" id="avatar-trigger">Загрузить фото</button>
+                  ${state.user.avatar ? '<button type="button" class="text-btn danger" id="avatar-remove">Удалить</button>' : ""}
                 </div>
                 <span class="muted avatar-hint">PNG, JPG или WebP до 5 МБ</span>
               </div>
@@ -166,7 +200,7 @@ function profileView() {
               <label>Текущий пароль
                 <input type="password" name="old_password" required>
               </label>
-              <label>Новый пароль (минимум 10 символов)
+              <label>Новый пароль
                 <input type="password" name="new_password" required minlength="10">
               </label>
               <p class="muted hint-text">Пароли хранятся в виде необратимого хеша. Если забудете — потребуется сброс.</p>
@@ -180,15 +214,15 @@ function profileView() {
             <div class="profile-section">
               <h3>Данные профиля</h3>
               <div class="info-list">
-                <div class="info-row"><span>Логин</span> <b>${esc(state.user.login)}</b></div>
-                <div class="info-row"><span>ФИО</span> <b>${esc(state.user.full_name || "Не указано")}</b></div>
+                <div class="info-row"><span>Логин</span> <b>${escapeHtml(state.user.login)}</b></div>
+                <div class="info-row"><span>ФИО</span> <b>${escapeHtml(state.user.full_name || "Не указано")}</b></div>
                 <div class="info-row"><span>Роль</span> <span class="role-badge">${state.user.role === "admin" ? "Администратор" : "Дежурный администратор"}</span></div>
               </div>
             </div>
           </div>
 
           <div class="profile-danger-row">
-            <button class="secondary danger" id="delete-self">Удалить мой аккаунт навсегда</button>
+            <button type="button" class="secondary danger" id="delete-self">Удалить мой аккаунт навсегда</button>
           </div>
         </div>
       </div>
@@ -196,91 +230,128 @@ function profileView() {
   `;
 }
 
-function libraryView() {
-  const categoryOptions = state.cats.map(c => `<option value="${c.id}" ${String(c.id) === String(state.categoryId) ? "selected" : ""}>${esc(c.name)}</option>`).join("");
-  const docsList = state.docs.length ? state.docs.map(d => `
-    <button class="doc-card ${state.selected?.id === d.id ? "chosen" : ""}" data-open="${d.id}">
-      <span class="doc-icon">▤</span>
-      <span class="doc-info">
-        <b>${esc(d.title)}</b>
-        <span>${esc(d.category_name)}</span>
-        <small>Обновлено: ${new Date(d.updated_at + "Z").toLocaleDateString("ru-RU")}</small>
-      </span>
-      <span>›</span>
-    </button>
-  `).join("") : `<div class="empty"><b>Инструкции не найдены</b></div>`;
+function renderLibraryView() {
+  const categoryOptions = state.categories
+    .map((c) => `<option value="${c.id}" ${String(c.id) === String(state.categoryId) ? "selected" : ""}>${escapeHtml(c.name)}</option>`)
+    .join("");
 
-  const renderedMarkdown = state.selected 
-    ? DOMPurify.sanitize(marked.parse(state.selected.content || "")) 
-    : "";
-
-  const readerContent = state.selected ? `
-    <div class="reader-head">
-      <span class="category-tag">${esc(state.selected.category_name)}</span>
-      ${isAdmin ? `<div><button class="text-btn" id="edit-doc">Изменить</button><button class="text-btn danger" id="delete-doc">Удалить</button></div>` : ""}
-    </div>
-    <h2>${esc(state.selected.title)}</h2>
-    <p class="meta">Автор: ${esc(state.selected.author)}</p>
-    <article class="instruction-text markdown-body">${renderedMarkdown}</article>
-    <div class="reader-footer"><button class="secondary" id="copy-doc">Копировать текст</button></div>
-  ` : `<div class="reader-placeholder"><div class="placeholder-icon">▤</div><h3>Выберите инструкцию</h3></div>`;
-
-  const categoriesModal = state.showCategories ? `
-  <div class="modal-backdrop">
-    <div class="modal">
-      <div class="modal-head"><h3>Категории</h3> <button class="modal-close" data-close-cats>✕</button></div>
-        <div style="display:flex; gap:8px; margin-bottom:14px;">
-          <input class="cat-name" id="new-category-input" placeholder="Новая категория..." maxlength="100">
-          <button class="primary" id="new-category">Добавить</button>
-        </div>
-        <div class="cat-list">
-          ${state.cats.map(c => `
-            <div class="cat-row">
-              <input class="cat-name" data-cat-id="${c.id}" value="${esc(c.name)}" maxlength="100">
-              <span class="muted cat-count">${c.instruction_count} инстр.</span>
-              <button class="secondary" data-save-cat="${c.id}">Сохранить</button>
-              <button class="text-btn danger" data-del-cat="${c.id}" ${c.instruction_count > 0 ? "disabled" : ""}>Удалить</button>
-            </div>
-          `).join("") || '<p class="muted">Категорий пока нет</p>'}
-        </div>
-      </div>
-    </div>` : "";
+  const docsList = state.docs.length
+    ? state.docs.map((doc) => `
+        <button class="doc-card ${state.selectedDoc?.id === doc.id ? "chosen" : ""}" data-open="${doc.id}">
+          <span class="doc-icon">▤</span>
+          <span class="doc-info"><b>${escapeHtml(doc.title)}</b></span>
+          <span class="doc-arrow">›</span>
+        </button>
+      `).join("")
+    : `<div class="empty"><b>Инструкции не найдены</b></div>`;
 
   return `
     <div class="page-heading">
       <div><p class="eyebrow">БАЗА ЗНАНИЙ</p><h1>Каталог инструкций</h1></div>
     </div>
+
     <div class="toolbar">
       <div class="search-box">
-        <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="search" placeholder="Поиск..." value="${esc(state.query)}">
+        ${ICONS.search}
+        <input id="search" placeholder="Поиск..." value="${escapeHtml(state.query)}">
         ${state.query ? '<button type="button" class="search-clear" id="clear-search" aria-label="Очистить">✕</button>' : ""}
       </div>
       <select id="category"><option value="">Все категории</option>${categoryOptions}</select>
       ${isAdmin ? '<button class="secondary" id="manage-categories">Категории</button>' : ""}
       ${isAdmin ? '<button class="primary" id="new-doc">Новая инструкция</button>' : ""}
     </div>
+
     <div class="layout">
-      <section class="doc-list"><div class="section-top"><b>Инструкции</b><span class="muted">${state.docs.length}</span></div>${docsList}</section>
-      <section class="reader">${readerContent}</section>
+      <section class="doc-list">
+        <div class="section-top"><b>Инструкции</b><span class="muted">${state.docs.length}</span></div>
+        ${docsList}
+      </section>
+      <section class="reader">${renderReader()}</section>
     </div>
-    ${categoriesModal}
+
+    ${state.showCategoriesModal ? renderCategoriesModal() : ""}
   `;
 }
 
-function usersView() {
-  const userRows = state.users.map(u => `
-    <tr>
-      <td>${esc(u.full_name || "—")}</td>
-      <td>${esc(u.login)}</td>
-      <td class="user-actions">
-        <select data-role-select="${u.id}" ${u.id === state.user.id ? "disabled" : ""}>
-          <option value="admin" ${u.role === "admin" ? "selected" : ""}>Администратор</option>
-          <option value="duty_admin" ${u.role === "duty_admin" ? "selected" : ""}>Дежурный администратор</option>
-        </select>
-        <button class="text-btn danger" data-delete-user="${u.id}" ${u.id === state.user.id ? "disabled" : ""}>Удалить</button>
-      </td>
-    </tr>`).join("");
+function renderReader() {
+  const doc = state.selectedDoc;
+  if (!doc) {
+    return `<div class="reader-placeholder"><div class="placeholder-icon">▤</div><h3>Выберите инструкцию</h3></div>`;
+  }
+
+  const updatedDate = doc.updated_at
+    ? new Date(`${doc.updated_at.replace(" ", "T")}Z`).toLocaleDateString("ru-RU")
+    : "";
+
+  const metaInfo = [
+    `Автор: ${escapeHtml(doc.author)}`,
+    updatedDate && `Обновлено ${updatedDate}`
+  ].filter(Boolean).join(" • ");
+
+  const safeHtml = DOMPurify.sanitize(marked.parse(doc.content || ""));
+
+  return `
+    <div class="reader-head">
+      <span class="category-tag">${escapeHtml(doc.category_name)}</span>
+      ${isAdmin ? `
+        <div class="reader-actions">
+          <button class="icon-action-btn" id="edit-doc" aria-label="Редактировать">${ICONS.edit}</button>
+          <button class="icon-action-btn danger" id="delete-doc" aria-label="Удалить">${ICONS.trash}</button>
+        </div>
+      ` : ""}
+    </div>
+    <h2>${escapeHtml(doc.title)}</h2>
+    <p class="meta">${metaInfo}</p>
+    <article class="instruction-text markdown-body">${safeHtml}</article>
+  `;
+}
+
+function renderCategoriesModal() {
+  const listHtml = state.categories.length
+    ? state.categories.map((c) => `
+        <div class="cat-row">
+          <input class="cat-name" data-cat-id="${c.id}" value="${escapeHtml(c.name)}" maxlength="100">
+          <span class="muted cat-count">${c.instruction_count} инстр.</span>
+          <button class="secondary" data-save-cat="${c.id}">Сохранить</button>
+          <button class="text-btn danger" data-del-cat="${c.id}" ${c.instruction_count > 0 ? "disabled" : ""}>Удалить</button>
+        </div>
+      `).join("")
+    : '<p class="muted">Категорий пока нет</p>';
+
+  return `
+    <div class="modal-backdrop">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>Категории</h3>
+          <button class="modal-close" data-close-cats>✕</button>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <input class="cat-name" id="new-category-input" placeholder="Новая категория..." maxlength="100">
+          <button class="primary" id="new-category">Добавить</button>
+        </div>
+        <div class="cat-list">${listHtml}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderUsersView() {
+  const rows = state.users.map((u) => {
+    const isSelf = u.id === state.user.id;
+    return `
+      <tr>
+        <td>${escapeHtml(u.full_name || "—")}</td>
+        <td>${escapeHtml(u.login)}</td>
+        <td class="user-actions">
+          <select data-role-select="${u.id}" ${isSelf ? "disabled" : ""}>
+            <option value="admin" ${u.role === "admin" ? "selected" : ""}>Администратор</option>
+            <option value="duty_admin" ${u.role === "duty_admin" ? "selected" : ""}>Дежурный администратор</option>
+          </select>
+          <button class="text-btn danger" data-delete-user="${u.id}" ${isSelf ? "disabled" : ""}>Удалить</button>
+        </td>
+      </tr>
+    `;
+  }).join("");
 
   return `
     <div class="page-heading"><div><p class="eyebrow">УПРАВЛЕНИЕ</p><h1>Пользователи</h1></div></div>
@@ -290,133 +361,101 @@ function usersView() {
         <label>Логин<input name="login" required minlength="3" maxlength="50"></label>
         <label>ФИО<input name="full_name" maxlength="50"></label>
         <label>Пароль<input name="password" type="password" required minlength="10" maxlength="100"></label>
-        <label>Роль<select name="role"><option value="duty_admin">Дежурный администратор</option><option value="admin">Администратор</option></select></label>
+        <label>Роль
+          <select name="role">
+            <option value="duty_admin">Дежурный администратор</option>
+            <option value="admin">Администратор</option>
+          </select>
+        </label>
       </div>
       <button class="primary">Создать</button>
     </form>
-    
+
     <div class="table-wrap">
       <table class="users-table">
-        <thead>
-          <tr>
-            <th>ФИО</th>
-            <th>Логин</th>
-            <th>Роль</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${userRows}
-        </tbody>
+        <thead><tr><th>ФИО</th><th>Логин</th><th>Роль</th></tr></thead>
+        <tbody>${rows}</tbody>
       </table>
     </div>
   `;
 }
 
-function editorView() {
-  const e = state.editing || { title: "", content: "", category_id: state.cats[0]?.id || "" };
-  const categoryOptions = state.cats.map(c => `<option value="${c.id}" ${String(c.id) === String(e.category_id) ? "selected" : ""}>${esc(c.name)}</option>`).join("");
+function renderEditorView() {
+  const doc = state.editingDoc || { title: "", content: "", category_id: state.categories[0]?.id || "" };
+  const categoryOptions = state.categories
+    .map((c) => `<option value="${c.id}" ${String(c.id) === String(doc.category_id) ? "selected" : ""}>${escapeHtml(c.name)}</option>`)
+    .join("");
+
   return `
     <div class="editor-wrap">
       <div class="page-heading">
         <div>
           <p class="eyebrow">УПРАВЛЕНИЕ</p>
-          <h1>${e.id ? "Редактирование инструкции" : "Новая инструкция"}</h1>
+          <h1>${doc.id ? "Редактирование инструкции" : "Новая инструкция"}</h1>
         </div>
-        <button class="secondary" id="cancel-edit">← Назад</button>
+        <button type="button" class="secondary" data-cancel-edit>←</button>
       </div>
+
       <form class="editor" id="save-doc">
         <div class="editor-top-grid">
           <label>Название
-            <input name="title" required maxlength="200" value="${esc(e.title)}">
+            <input name="title" required maxlength="200" value="${escapeHtml(doc.title)}">
           </label>
           <label>Категория
             <select name="category_id" required>${categoryOptions}</select>
           </label>
         </div>
+
         <div class="editor-field">
           <div class="editor-toolbar-top">
             <button type="button" class="template-pill-btn" id="insert-template">
-              ${TEMPLATE_ICON}
               <span>Вставить шаблон</span>
             </button>
           </div>
-          <textarea name="content" rows="18" required>${esc(e.content)}</textarea>
+          <textarea name="content" rows="18" required>${escapeHtml(doc.content)}</textarea>
         </div>
+
         <div class="form-actions">
-          <button class="secondary" type="button" id="cancel-edit">Отмена</button>
-          <button class="primary">Сохранить инструкцию</button>
+          <button class="secondary" type="button" data-cancel-edit>Отмена</button>
+          <button class="primary">Сохранить</button>
         </div>
       </form>
     </div>
   `;
 }
 
+// Обработчики интерфейса
+
 function render() {
-  root.innerHTML = header();
-  bind();
+  mdeInstance = null;
+  root.innerHTML = renderLayout();
+
+  bindNavigation();
+  bindCodeCopyButtons();
+  initCustomSelects();
+
+  if (state.view === "library") bindLibrary();
+  if (state.view === "editor") bindEditor();
+  if (state.view === "profile") bindProfile();
+  if (state.view === "users") bindUsers();
 }
 
-function bind() {
-  let mdeInstance = null;
-  const contentTextarea = root.querySelector('#save-doc textarea[name="content"]');
-
-  if (state.view === "editor" && contentTextarea) {
-    contentTextarea.removeAttribute("required");
-
-    mdeInstance = new EasyMDE({
-      element: contentTextarea,
-      spellChecker: false,
-      autoDownloadFontAwesome: false,
-      autofocus: true,
-      status: ["lines", "words"],
-      placeholder: "Введите текст инструкции в формате Markdown...",
-      toolbar: [
-        "bold", "italic", "heading", "|",
-        "code", "quote", "unordered-list", "ordered-list", "|",
-        "link", "table", "|",
-        "preview", "side-by-side", "fullscreen"
-      ]
-    });
-
-    const draftKey = state.editing?.id ? `draft_doc_${state.editing.id}` : "draft_doc_new";
-    const savedDraft = localStorage.getItem(draftKey);
-
-    if (savedDraft && !state.editing?.content) {
-      mdeInstance.value(savedDraft);
-      showToast("Восстановлен несохранённый черновик", "info");
-    }
-
-    mdeInstance.codemirror.on("change", () => {
-      localStorage.setItem(draftKey, mdeInstance.value());
-    });
-
-    root.querySelector("#insert-template")?.addEventListener("click", () => {
-      const current = mdeInstance.value();
-      if (current.trim() && !confirm("Вставить типовой шаблон в конец текущего текста?")) {
-        return;
-      }
-      const nextValue = current.trim() ? `${current.trim()}
-
-${INSTRUCTION_TEMPLATE}` : INSTRUCTION_TEMPLATE;
-      mdeInstance.value(nextValue);
-      mdeInstance.codemirror.focus();
-      showToast("Шаблон добавлен", "info");
-    });
-  }
-
+function bindNavigation() {
   root.querySelector(".brand")?.addEventListener("click", (e) => {
     e.preventDefault();
     state.view = "library";
-    state.selected = null;
+    state.selectedDoc = null;
     render();
   });
 
-  root.querySelectorAll("[data-view]").forEach(btn => {
-    btn.onclick = async () => {
+  root.querySelectorAll("[data-view]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
       state.view = btn.dataset.view;
-      if (state.view === "users") state.users = await api("/users");
+      if (state.view === "users") {
+        state.users = await api("/users");
+      }
       render();
-    };
+    });
   });
 
   root.querySelector("#logout")?.addEventListener("click", async () => {
@@ -424,20 +463,23 @@ ${INSTRUCTION_TEMPLATE}` : INSTRUCTION_TEMPLATE;
     location.href = "/";
   });
 
-  root.querySelector("#theme-toggle")?.addEventListener("click", () => {
-    localStorage.setItem("theme", document.documentElement.dataset.theme === "dark" ? "light" : "dark");
-    theme(); render();
+  root.querySelector("#theme-toggle")?.addEventListener("click", (e) => {
+    const isDark = document.documentElement.dataset.theme !== "dark";
+    localStorage.setItem("theme", isDark ? "dark" : "light");
+    applyTheme();
+    e.currentTarget.innerHTML = isDark ? ICONS.sun : ICONS.moon;
+    e.currentTarget.setAttribute("aria-label", isDark ? "Светлая тема" : "Тёмная тема");
   });
 
-  root.querySelector("#flashlight-toggle")?.addEventListener("click", () => {
+  root.querySelector("#flashlight-toggle")?.addEventListener("click", (e) => {
     state.flashlight = !state.flashlight;
     localStorage.setItem("flashlight", String(state.flashlight));
     document.body.classList.toggle("flashlight-on", state.flashlight);
+    e.currentTarget.classList.toggle("active", state.flashlight);
+    e.currentTarget.title = state.flashlight ? "Выключить фонарик" : "Включить фонарик";
     showToast(state.flashlight ? "Фонарик включён" : "Фонарик выключен", "info");
-    render();
   });
 
-  // БЭКАП
   root.querySelector("#backup")?.addEventListener("click", async () => {
     try {
       const res = await fetch("/api/backup", { method: "POST", credentials: "include" });
@@ -446,88 +488,105 @@ ${INSTRUCTION_TEMPLATE}` : INSTRUCTION_TEMPLATE;
         throw new Error(data.error || "Ошибка при скачивании");
       }
       const blob = await res.blob();
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "library-backup.sqlite";
-      a.click();
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "library-backup.sqlite";
+      link.click();
+      URL.revokeObjectURL(link.href);
       showToast("Бэкап загружен", "success");
     } catch (err) {
       showToast(err.message || "Не удалось скачать бэкап", "error");
     }
   });
+}
 
-  // ЛОГИКА ПРОФИЛЯ
-  if (state.view === "profile") {
-    root.querySelector("#avatar-upload")?.addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async (ev) => {
-        try {
-          await api("/users/me/avatar", { method: "PUT", body: JSON.stringify({ avatar: ev.target.result }) });
-          const authData = await api("/auth/me");
-          state.user = authData.user;
-          showToast("Аватарка обновлена", "success");
-          render();
-        } catch (err) { showToast(err.message, "error"); }
-      };
-      reader.readAsDataURL(file);
-    });
-
-    root.querySelector("#avatar-remove")?.addEventListener("click", async () => {
-      try {
-        await api("/users/me/avatar", { method: "PUT", body: JSON.stringify({ avatar: null }) });
-        const authData = await api("/auth/me");
-        state.user = authData.user;
-        showToast("Аватарка удалена", "success");
-        render();
-      } catch (err) { showToast(err.message, "error"); }
-    });
-
-    root.querySelector("#change-password-form")?.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const payload = Object.fromEntries(new FormData(e.currentTarget));
-      try {
-        await api("/users/me/password", { method: "PUT", body: JSON.stringify(payload) });
-        showToast("Пароль успешно изменен", "success");
-        e.target.reset();
-      } catch (err) { showToast(err.message, "error"); }
-    });
-
-    root.querySelector("#delete-self")?.addEventListener("click", async () => {
-      if (!confirm("Вы уверены? Это действие удалит ваш аккаунт навсегда.")) return;
-      try {
-        await api("/users/me", { method: "DELETE" });
-        showToast("Аккаунт удален", "success");
-        setTimeout(() => location.href = "/", 1000);
-      } catch (err) { showToast(err.message, "error"); }
-    });
-  }
-
-  root.querySelector("#search")?.addEventListener("input", async (e) => {
-    state.query = e.target.value; await refresh(); render();
-    const el = root.querySelector("#search"); el?.focus(); el?.setSelectionRange(state.query.length, state.query.length);
+function bindLibrary() {
+  root.querySelector("#search")?.addEventListener("input", (e) => {
+    state.query = e.target.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(async () => {
+      await loadLibraryData();
+      render();
+      const input = root.querySelector("#search");
+      input?.focus();
+      input?.setSelectionRange(state.query.length, state.query.length);
+    }, 250);
   });
 
   root.querySelector("#clear-search")?.addEventListener("click", async () => {
     state.query = "";
-    await refresh();
+    await loadLibraryData();
     render();
     root.querySelector("#search")?.focus();
   });
 
-  root.querySelector("#category")?.addEventListener("change", async (e) => { state.categoryId = e.target.value; await refresh(); render(); });
-
-  root.querySelectorAll("[data-open]").forEach(btn => {
-    btn.onclick = async () => { state.selected = await api(`/instructions/${btn.dataset.open}`); render(); };
+  root.querySelector("#category")?.addEventListener("change", async (e) => {
+    state.categoryId = e.target.value;
+    await loadLibraryData();
+    render();
   });
 
-  root.querySelector("#new-doc")?.addEventListener("click", () => { state.editing = { title: "", content: "", category_id: state.cats[0]?.id || "" }; state.view = "editor"; render(); });
-  
-  root.querySelector("#new-category")?.addEventListener("click", async () => {
-    const name = root.querySelector("#new-category-input")?.value; if (!name?.trim()) return;
-    try { await api("/categories", { method: "POST", body: JSON.stringify({ name }) }); await refresh(); showToast("Категория создана", "success"); } catch (err) { showToast(err.message, "error"); }
+  root.querySelectorAll("[data-open]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      state.selectedDoc = await api(`/instructions/${btn.dataset.open}`);
+      render();
+    });
+  });
+
+  root.querySelector("#new-doc")?.addEventListener("click", () => {
+    state.editingDoc = { title: "", content: "", category_id: state.categories[0]?.id || "" };
+    state.view = "editor";
     render();
+  });
+
+  root.querySelector("#edit-doc")?.addEventListener("click", () => {
+    state.editingDoc = { ...state.selectedDoc };
+    state.view = "editor";
+    render();
+  });
+
+  root.querySelector("#delete-doc")?.addEventListener("click", async () => {
+    const ok = await showConfirm({
+      title: "Удаление инструкции",
+      message: `Удалить инструкцию «${state.selectedDoc.title}»? Это действие нельзя отменить.`,
+      confirmText: "Удалить"
+    });
+    if (!ok) return;
+    try {
+      await api(`/instructions/${state.selectedDoc.id}`, { method: "DELETE" });
+      state.selectedDoc = null;
+      await loadLibraryData();
+      showToast("Удалено", "success");
+      render();
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  });
+
+  // Модалка категорий
+  root.querySelector("#manage-categories")?.addEventListener("click", () => {
+    state.showCategoriesModal = true;
+    render();
+  });
+
+  root.querySelectorAll("[data-close-cats]").forEach((el) => {
+    el.addEventListener("click", () => {
+      state.showCategoriesModal = false;
+      render();
+    });
+  });
+
+  root.querySelector("#new-category")?.addEventListener("click", async () => {
+    const name = root.querySelector("#new-category-input")?.value.trim();
+    if (!name) return;
+    try {
+      await api("/categories", { method: "POST", body: JSON.stringify({ name }) });
+      await loadLibraryData();
+      showToast("Категория создана", "success");
+      render();
+    } catch (err) {
+      showToast(err.message, "error");
+    }
   });
 
   root.querySelector("#new-category-input")?.addEventListener("keydown", (e) => {
@@ -537,191 +596,467 @@ ${INSTRUCTION_TEMPLATE}` : INSTRUCTION_TEMPLATE;
     }
   });
 
-  root.querySelector("#edit-doc")?.addEventListener("click", () => { state.editing = { ...state.selected }; state.view = "editor"; render(); });
-  
-  root.querySelector("#delete-doc")?.addEventListener("click", async () => {
-    if (!confirm("Удалить?")) return;
-    try { await api(`/instructions/${state.selected.id}`, { method: "DELETE" }); state.selected = null; await refresh(); showToast("Удалено", "success"); } catch (err) { showToast(err.message, "error"); }
-    render();
-  });
-  
-  root.querySelector("#copy-doc")?.addEventListener("click", async () => { await navigator.clipboard.writeText(state.selected.content); showToast("Скопировано", "success"); });
-
-  root.querySelectorAll("#cancel-edit").forEach(btn => {
-    btn.onclick = () => {
-      const currentContent = mdeInstance ? mdeInstance.value() : "";
-      const initialContent = state.editing?.content || "";
-      if (currentContent.trim() !== initialContent.trim()) {
-        if (!confirm("У вас есть несохранённые изменения. Точно выйти?")) return;
-      }
-      state.view = "library";
-      state.editing = null;
-      render();
-    };
-  });
-
-  root.querySelector("#save-doc")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    try {
-      const form = Object.fromEntries(new FormData(e.currentTarget));
-      form.category_id = Number(form.category_id);
-
-      if (mdeInstance) {
-        form.content = mdeInstance.value();
-      }
-
-      if (!form.content || !form.content.trim()) {
-        showToast("Текст инструкции не может быть пустым", "error");
-        return;
-      }
-
-      const draftKey = state.editing?.id ? `draft_doc_${state.editing.id}` : "draft_doc_new";
-
-      if (state.editing.id) await api(`/instructions/${state.editing.id}`, { method: "PUT", body: JSON.stringify(form) });
-      else await api("/instructions", { method: "POST", body: JSON.stringify(form) });
-
-      localStorage.removeItem(draftKey);
-      state.view = "library";
-      state.editing = null;
-      await refresh();
-      showToast("Сохранено", "success");
-    } catch (err) { showToast(err.message, "error"); }
-    render();
-  });
-
-  root.querySelector("#create-user")?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    try { await api("/users", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(e.currentTarget))) }); state.users = await api("/users"); showToast("Пользователь создан", "success"); } catch (err) { showToast(err.message, "error"); }
-    render();
-  });
-  
-  root.querySelectorAll("[data-role-select]").forEach(select => {
-    select.onchange = async () => {
-      try { await api(`/users/${select.dataset.roleSelect}/role`, { method: "PUT", body: JSON.stringify({ role: select.value }) }); state.users = await api("/users"); showToast("Роль обновлена", "success"); } catch (err) { showToast(err.message, "error"); }
-      render();
-    };
-  });
-  
-  root.querySelectorAll("[data-delete-user]").forEach(btn => {
-    btn.onclick = async () => {
-      const target = state.users.find(x => x.id === Number(btn.dataset.deleteUser));
-      if (!confirm(`Удалить ${target.login}?`)) return;
-      try { await api(`/users/${target.id}`, { method: "DELETE" }); state.users = await api("/users"); showToast("Пользователь удален", "success"); } catch (err) { showToast(err.message, "error"); }
-      render();
-    };
-  });
-
-  root.querySelector("#manage-categories")?.addEventListener("click", () => { state.showCategories = true; render(); });
-  root.querySelectorAll("[data-close-cats]").forEach(el => el.addEventListener("click", () => { state.showCategories = false; render(); }));
-  
-  // КАТЕГОРИИ
-  root.querySelectorAll("[data-save-cat]").forEach(btn => {
+  root.querySelectorAll("[data-save-cat]").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      const id = Number(btn.dataset.saveCat); 
+      const id = Number(btn.dataset.saveCat);
       const input = root.querySelector(`.cat-name[data-cat-id="${id}"]`);
-      const cat = state.cats.find(c => c.id === id);
-      
-      if (!input.value.trim()) {
-        showToast("Название не может быть пустым", "error");
-        return;
-      }
-      
-      if (cat && input.value.trim() === cat.name) {
-        showToast("Название не изменилось", "error");
-        return;
-      }
+      const nextName = input.value.trim();
+      const currentCat = state.categories.find((c) => c.id === id);
 
-      try { 
-        await api(`/categories/${id}`, { method: "PUT", body: JSON.stringify({ name: input.value.trim() }) }); 
-        await refresh(); 
-        showToast("Сохранения применились", "success"); 
-      } catch (err) { 
-        showToast(err.message, "error"); 
+      if (!nextName) return showToast("Название не может быть пустым", "error");
+      if (currentCat && nextName === currentCat.name) return showToast("Название не изменилось", "error");
+
+      try {
+        await api(`/categories/${id}`, { method: "PUT", body: JSON.stringify({ name: nextName }) });
+        await loadLibraryData();
+        showToast("Изменения сохранены", "success");
+        render();
+      } catch (err) {
+        showToast(err.message, "error");
       }
-      render();
     });
   });
-  
-  root.querySelectorAll("[data-del-cat]").forEach(btn => {
+
+    root.querySelectorAll("[data-del-cat]").forEach((btn) => {
     btn.addEventListener("click", async () => {
-      const id = btn.dataset.delCat; const cat = state.cats.find(c => c.id === Number(id));
-      if (!confirm(`Удалить "${cat.name}"?`)) return;
-      try { await api(`/categories/${id}`, { method: "DELETE" }); if (String(state.categoryId) === String(id)) state.categoryId = ""; await refresh(); showToast("Категория удалена", "success"); } catch (err) { showToast(err.message, "error"); }
-      render();
+      const id = Number(btn.dataset.delCat);
+      const cat = state.categories.find((c) => c.id === id);
+      const ok = await showConfirm({
+        title: "Удаление категории",
+        message: `Удалить категорию «${cat.name}»?`,
+        confirmText: "Удалить"
+      });
+      if (!ok) return;
+
+      try {
+        await api(`/categories/${id}`, { method: "DELETE" });
+        if (String(state.categoryId) === String(id)) state.categoryId = "";
+        await loadLibraryData();
+        showToast("Категория удалена", "success");
+        render();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
     });
   });
 }
 
-(async () => {
-  theme();
-  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches && !document.querySelector(".cursor-dot")) {
-    document.body.classList.add("custom-cursor-active");
-    if (state.flashlight) document.body.classList.add("flashlight-on");
-
-    const dot = document.createElement("div");
-    dot.className = "cursor-dot";
-    const ring = document.createElement("div");
-    ring.className = "cursor-ring";
-    const overlay = document.createElement("div");
-    overlay.className = "flashlight-overlay";
-
-    document.body.append(dot, ring, overlay);
-
-    let mouseX = window.innerWidth / 2;
-    let mouseY = window.innerHeight / 2;
-    let ringX = mouseX;
-    let ringY = mouseY;
-
-    document.addEventListener("mousemove", (e) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      dot.style.left = `${mouseX}px`;
-      dot.style.top = `${mouseY}px`;
-      overlay.style.setProperty("--mx", `${mouseX}px`);
-      overlay.style.setProperty("--my", `${mouseY}px`);
-
-      const isInteractive = e.target.closest("button, a, select, label, [role='button'], .doc-card");
-      ring.classList.toggle("is-hover", Boolean(isInteractive));
+function bindEditor() {
+  const textarea = root.querySelector('#save-doc textarea[name="content"]');
+  if (textarea) {
+    textarea.removeAttribute("required");
+    mdeInstance = new EasyMDE({
+      element: textarea,
+      spellChecker: false,
+      autoDownloadFontAwesome: false,
+      autofocus: true,
+      status: ["lines", "words"],
+      placeholder: "Введите текст...",
+      toolbar: [
+        "bold", "italic", "heading", "|",
+        "code", "quote", "unordered-list", "ordered-list", "|",
+        "link", "table", "|",
+        "preview", "side-by-side", "fullscreen"
+      ]
     });
 
-    let lightRadius = Number(localStorage.getItem("flashlightRadius")) || 210;
-    overlay.style.setProperty("--light-radius", `${lightRadius}px`);
+    const draftKey = state.editingDoc?.id ? `draft_doc_${state.editingDoc.id}` : "draft_doc_new";
+    const savedDraft = localStorage.getItem(draftKey);
 
-    document.addEventListener("wheel", (e) => {
-      const isDark = document.documentElement.dataset.theme === "dark";
-      if (!isDark || !state.flashlight || !e.shiftKey) return;
+    if (savedDraft && !state.editingDoc?.content) {
+      mdeInstance.value(savedDraft);
+      showToast("Восстановлен несохранённый черновик", "info");
+    }
 
-      e.preventDefault();
-      const step = e.deltaY < 0 ? 25 : -25;
-      lightRadius = Math.min(550, Math.max(90, lightRadius + step));
-
-      overlay.style.setProperty("--light-radius", `${lightRadius}px`);
-      localStorage.setItem("flashlightRadius", String(lightRadius));
-    }, { passive: false });
-
-    const animateRing = () => {
-      ringX += (mouseX - ringX) * 0.35;
-      ringY += (mouseY - ringY) * 0.35;
-      ring.style.left = `${ringX}px`;
-      ring.style.top = `${ringY}px`;
-      requestAnimationFrame(animateRing);
-    };
-    animateRing();
+    mdeInstance.codemirror.on("change", () => {
+      localStorage.setItem(draftKey, mdeInstance.value());
+    });
   }
+
+    root.querySelector("#insert-template")?.addEventListener("click", async () => {
+    if (!mdeInstance) return;
+    const current = mdeInstance.value();
+    if (current.trim()) {
+      const ok = await showConfirm({
+        title: "Вставка шаблона",
+        message: "Вставить типовой шаблон в конец текущего текста?",
+        confirmText: "Вставить",
+        danger: false
+      });
+      if (!ok) return;
+    }
+
+    mdeInstance.value(current.trim() ? `${current.trim()}\n\n${INSTRUCTION_TEMPLATE}` : INSTRUCTION_TEMPLATE);
+    mdeInstance.codemirror.focus();
+    showToast("Шаблон добавлен", "info");
+  });
+  
+   root.querySelectorAll("[data-cancel-edit]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const current = mdeInstance ? mdeInstance.value() : "";
+      const initial = state.editingDoc?.content || "";
+      const draftKey = state.editingDoc?.id ? `draft_doc_${state.editingDoc.id}` : "draft_doc_new";
+
+      if (current.trim() !== initial.trim()) {
+        const ok = await showConfirm({
+          title: "Несохранённые изменения",
+          message: "У вас есть несохранённые изменения. Выйти без сохранения?",
+          confirmText: "Выйти"
+        });
+        if (!ok) return;
+      }
+
+      localStorage.removeItem(draftKey);
+      state.view = "library";
+      state.editingDoc = null;
+      render();
+    });
+  });
+
+  root.querySelector("#save-doc")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = Object.fromEntries(new FormData(e.currentTarget));
+    form.category_id = Number(form.category_id);
+    if (mdeInstance) form.content = mdeInstance.value();
+
+    if (!form.content?.trim()) {
+      return showToast("Текст инструкции не может быть пустым", "error");
+    }
+
+    try {
+      const docId = state.editingDoc?.id;
+      const draftKey = docId ? `draft_doc_${docId}` : "draft_doc_new";
+
+      if (docId) {
+        await api(`/instructions/${docId}`, { method: "PUT", body: JSON.stringify(form) });
+      } else {
+        await api("/instructions", { method: "POST", body: JSON.stringify(form) });
+      }
+
+      localStorage.removeItem(draftKey);
+      state.view = "library";
+      state.editingDoc = null;
+      await loadLibraryData();
+      showToast("Сохранено", "success");
+      render();
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  });
+}
+
+function bindProfile() {
+  const fileInput = root.querySelector("#avatar-upload");
+  root.querySelector("#avatar-trigger")?.addEventListener("click", () => fileInput?.click());
+
+  fileInput?.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+      try {
+        await api("/users/me/avatar", { method: "PUT", body: JSON.stringify({ avatar: ev.target.result }) });
+        state.user = (await api("/auth/me")).user;
+        showToast("Аватарка обновлена", "success");
+        render();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    };
+    reader.readAsDataURL(file);
+  });
+
+  root.querySelector("#avatar-remove")?.addEventListener("click", async () => {
+    try {
+      await api("/users/me/avatar", { method: "PUT", body: JSON.stringify({ avatar: null }) });
+      state.user = (await api("/auth/me")).user;
+      showToast("Аватарка удалена", "success");
+      render();
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  });
+
+  root.querySelector("#change-password-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const formEl = e.currentTarget;
+    try {
+      await api("/users/me/password", { method: "PUT", body: JSON.stringify(Object.fromEntries(new FormData(formEl))) });
+      showToast("Пароль успешно изменен", "success");
+      formEl.reset();
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  });
+
+    root.querySelector("#delete-self")?.addEventListener("click", async () => {
+    const ok = await showConfirm({
+      title: "Удаление аккаунта",
+      message: "Вы уверены? Это действие удалит ваш аккаунт навсегда.",
+      confirmText: "Удалить аккаунт"
+    });
+    if (!ok) return;
+    try {
+      await api("/users/me", { method: "DELETE" });
+      showToast("Аккаунт удален", "success");
+      setTimeout(() => { location.href = "/"; }, 1000);
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  });
+}
+
+function bindUsers() {
+  root.querySelector("#create-user")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      await api("/users", { method: "POST", body: JSON.stringify(Object.fromEntries(new FormData(e.currentTarget))) });
+      state.users = await api("/users");
+      showToast("Пользователь создан", "success");
+      render();
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  });
+
+  root.querySelectorAll("[data-role-select]").forEach((select) => {
+    select.addEventListener("change", async () => {
+      try {
+        await api(`/users/${select.dataset.roleSelect}/role`, { method: "PUT", body: JSON.stringify({ role: select.value }) });
+        state.users = await api("/users");
+        showToast("Роль обновлена", "success");
+        render();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+  });
+
+  root.querySelectorAll("[data-delete-user]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const target = state.users.find((u) => u.id === Number(btn.dataset.deleteUser));
+      const ok = await showConfirm({
+        title: "Удаление пользователя",
+        message: `Удалить учётную запись пользователя «${target.login}»?`,
+        confirmText: "Удалить"
+      });
+      if (!ok) return;
+      try {
+        await api(`/users/${target.id}`, { method: "DELETE" });
+        state.users = await api("/users");
+        showToast("Пользователь удален", "success");
+        render();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+  });
+}
+
+function bindCodeCopyButtons() {
+  root.querySelectorAll(".markdown-body pre").forEach((pre) => {
+    if (pre.parentElement?.classList.contains("code-block-wrap")) return;
+
+    const wrap = document.createElement("div");
+    wrap.className = "code-block-wrap";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "code-copy-btn";
+    btn.setAttribute("aria-label", "Скопировать код");
+    btn.innerHTML = ICONS.copy;
+
+    btn.addEventListener("click", async () => {
+      const text = pre.querySelector("code")?.innerText || pre.innerText;
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.innerHTML = ICONS.check;
+        btn.classList.add("copied");
+        showToast("Скопировано", "success");
+        setTimeout(() => {
+          btn.innerHTML = ICONS.copy;
+          btn.classList.remove("copied");
+        }, 1800);
+      } catch {
+        showToast("Не удалось скопировать", "error");
+      }
+    });
+
+    pre.parentNode.insertBefore(wrap, pre);
+    wrap.append(btn, pre);
+  });
+}
+
+// КАСТОМНЫЙ КУРСОР И ФОНАРИК 
+
+function initCursorAndFlashlight() {
+  const isDesktop = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (!isDesktop || document.querySelector(".cursor-dot")) return;
+
+  document.body.classList.add("custom-cursor-active");
+  if (state.flashlight) document.body.classList.add("flashlight-on");
+
+  const dot = document.createElement("div");
+  dot.className = "cursor-dot";
+
+  const ring = document.createElement("div");
+  ring.className = "cursor-ring";
+
+  const overlay = document.createElement("div");
+  overlay.className = "flashlight-overlay";
+
+  document.body.append(dot, ring, overlay);
+
+  let mouseX = window.innerWidth / 2;
+  let mouseY = window.innerHeight / 2;
+  let ringX = mouseX;
+  let ringY = mouseY;
+
+  document.addEventListener("mousemove", (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    dot.style.left = `${mouseX}px`;
+    dot.style.top = `${mouseY}px`;
+    overlay.style.setProperty("--mx", `${mouseX}px`);
+    overlay.style.setProperty("--my", `${mouseY}px`);
+
+    const isInteractive = Boolean(e.target.closest("button, a, select, label, [role='button'], .doc-card"));
+    ring.classList.toggle("is-hover", isInteractive);
+  });
+
+  let lightRadius = Number(localStorage.getItem("flashlightRadius")) || 210;
+  overlay.style.setProperty("--light-radius", `${lightRadius}px`);
+
+  document.addEventListener("wheel", (e) => {
+    const isDark = document.documentElement.dataset.theme === "dark";
+    if (!isDark || !state.flashlight || !e.shiftKey) return;
+
+    e.preventDefault();
+    lightRadius = Math.min(550, Math.max(90, lightRadius + (e.deltaY < 0 ? 25 : -25)));
+    overlay.style.setProperty("--light-radius", `${lightRadius}px`);
+    localStorage.setItem("flashlightRadius", String(lightRadius));
+  }, { passive: false });
+
+  const animateRing = () => {
+    ringX += (mouseX - ringX) * 0.35;
+    ringY += (mouseY - ringY) * 0.35;
+    ring.style.left = `${ringX}px`;
+    ring.style.top = `${ringY}px`;
+    requestAnimationFrame(animateRing);
+  };
+  animateRing();
+}
+
+// КАСТОМНЫЕ SELECT 
+
+function initCustomSelects() {
+  document.querySelectorAll("select").forEach((select) => {
+    if (select.dataset.customized) return;
+    select.dataset.customized = "1";
+    select.classList.add("native-select-hidden");
+
+    const wrap = document.createElement("div");
+    wrap.className = `cselect${select.disabled ? " is-disabled" : ""}`;
+
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "cselect-trigger";
+    trigger.disabled = select.disabled;
+
+    const labelSpan = document.createElement("span");
+    labelSpan.className = "cselect-value";
+
+    const arrowSpan = document.createElement("span");
+    arrowSpan.className = "cselect-arrow";
+    arrowSpan.innerHTML = ICONS.chevron;
+
+    trigger.append(labelSpan, arrowSpan);
+
+    const menu = document.createElement("div");
+    menu.className = "cselect-menu";
+
+    const syncOptions = () => {
+      menu.innerHTML = "";
+      labelSpan.textContent = select.options[select.selectedIndex]?.textContent || "";
+
+      Array.from(select.options).forEach((opt, idx) => {
+        const isSelected = idx === select.selectedIndex;
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = `cselect-option${isSelected ? " is-selected" : ""}`;
+        item.disabled = opt.disabled;
+        item.innerHTML = `<span>${escapeHtml(opt.textContent)}</span>${isSelected ? ICONS.check : ""}`;
+
+        item.addEventListener("click", (e) => {
+          e.stopPropagation();
+          select.selectedIndex = idx;
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+          syncOptions();
+          wrap.classList.remove("is-open");
+        });
+
+        menu.appendChild(item);
+      });
+    };
+
+    syncOptions();
+
+    trigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const wasOpen = wrap.classList.contains("is-open");
+      document.querySelectorAll(".cselect.is-open").forEach((el) => el.classList.remove("is-open", "drop-up"));
+
+      if (!wasOpen) {
+        syncOptions();
+        const rect = trigger.getBoundingClientRect();
+        const spaceBelow = window.innerHeight - rect.bottom;
+        if (spaceBelow < 220 && rect.top > spaceBelow) {
+          wrap.classList.add("drop-up");
+        }
+        wrap.classList.add("is-open");
+      }
+    });
+
+    select.parentNode.insertBefore(wrap, select);
+    wrap.append(select, trigger, menu);
+  });
+
+  if (!window._cselectOutsideBound) {
+    window._cselectOutsideBound = true;
+    document.addEventListener("click", () => {
+      document.querySelectorAll(".cselect.is-open").forEach((el) => el.classList.remove("is-open"));
+    });
+  }
+}
+
+// ЗАПУСК ПРИЛОЖЕНИЯ
+
+(async () => {
+  applyTheme();
+  initCursorAndFlashlight();
+
   try {
-    const authData = await api("/auth/me");
-    state.user = authData.user;
+    state.user = (await api("/auth/me")).user;
     const expectedRole = isAdmin ? "admin" : "duty_admin";
-    if (state.user.role !== expectedRole) { location.href = state.user.role === "admin" ? "/admin_panel.html" : "/duty_admin.html"; return; }
-    await refresh();
-    if (state.view === "users") state.users = await api("/users");
+
+    if (state.user.role !== expectedRole) {
+      location.href = state.user.role === "admin" ? "/admin_panel.html" : "/duty_admin.html";
+      return;
+    }
+
+    await loadLibraryData();
+    if (state.view === "users") {
+      state.users = await api("/users");
+    }
     render();
   } catch {
     location.href = "/";
   }
+
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && state.showCategories) {
-      state.showCategories = false;
+    if (e.key === "Escape" && state.showCategoriesModal) {
+      state.showCategoriesModal = false;
       render();
     }
   });

@@ -3,110 +3,99 @@ import fs from "node:fs";
 import path from "node:path";
 import bcrypt from "bcryptjs";
 
-const dbPath = path.resolve(process.env.DB_PATH || "./data/library.sqlite");
-fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+export const dbFilePath = path.resolve(process.env.DB_PATH || "./data/library.sqlite");
+fs.mkdirSync(path.dirname(dbFilePath), { recursive: true });
 
-export const db = new Database(dbPath);
+export const db = new Database(dbFilePath);
 db.pragma("journal_mode = WAL");
 db.pragma("foreign_keys = ON");
 db.pragma("busy_timeout = 5000");
 
 db.exec(`
-CREATE TABLE IF NOT EXISTS roles (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  name TEXT NOT NULL UNIQUE CHECK(name IN ('admin','duty_admin'))
-);
-CREATE TABLE IF NOT EXISTS users (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  role_id INTEGER NOT NULL REFERENCES roles(id),
-  full_name VARCHAR(100) NOT NULL DEFAULT '',
-  login VARCHAR(100) NOT NULL UNIQUE COLLATE NOCASE,
-  password_hash VARCHAR(60) NOT NULL,
-  session_token TEXT,
-  access_level INTEGER,
-  avatar TEXT
-);
-CREATE TABLE IF NOT EXISTS categories (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  name VARCHAR(100) NOT NULL UNIQUE COLLATE NOCASE
-);
-CREATE TABLE IF NOT EXISTS instructions (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
-  author_id INTEGER NOT NULL REFERENCES users(id),
-  title VARCHAR(200) NOT NULL,
-  content TEXT NOT NULL,
-  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-CREATE INDEX IF NOT EXISTS idx_users_role_id ON users(role_id);
-CREATE INDEX IF NOT EXISTS idx_instructions_category ON instructions(category_id);
-CREATE INDEX IF NOT EXISTS idx_instructions_author ON instructions(author_id);
-CREATE INDEX IF NOT EXISTS idx_instructions_updated ON instructions(updated_at DESC);
+  CREATE TABLE IF NOT EXISTS roles (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE CHECK(name IN ('admin', 'duty_admin'))
+  );
+
+  CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    role_id INTEGER NOT NULL REFERENCES roles(id),
+    full_name VARCHAR(100) NOT NULL DEFAULT '',
+    login VARCHAR(100) NOT NULL UNIQUE COLLATE NOCASE,
+    password_hash VARCHAR(60) NOT NULL,
+    session_token TEXT,
+    access_level INTEGER,
+    avatar TEXT
+  );
+
+  CREATE TABLE IF NOT EXISTS categories (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name VARCHAR(100) NOT NULL UNIQUE COLLATE NOCASE
+  );
+
+  CREATE TABLE IF NOT EXISTS instructions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
+    author_id INTEGER NOT NULL REFERENCES users(id),
+    title VARCHAR(200) NOT NULL,
+    content TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_users_role_id ON users(role_id);
+  CREATE INDEX IF NOT EXISTS idx_instructions_category ON instructions(category_id);
+  CREATE INDEX IF NOT EXISTS idx_instructions_author ON instructions(author_id);
+  CREATE INDEX IF NOT EXISTS idx_instructions_updated ON instructions(updated_at DESC);
+
+  DROP TABLE IF EXISTS audit_log;
+
+  CREATE VIRTUAL TABLE IF NOT EXISTS instructions_fts USING fts5(
+    title,
+    content,
+    content='instructions',
+    content_rowid='id',
+    tokenize='unicode61'
+  );
+
+  CREATE TRIGGER IF NOT EXISTS instructions_ai AFTER INSERT ON instructions BEGIN
+    INSERT INTO instructions_fts(rowid, title, content)
+    VALUES (new.id, new.title, new.content);
+  END;
+
+  CREATE TRIGGER IF NOT EXISTS instructions_ad AFTER DELETE ON instructions BEGIN
+    INSERT INTO instructions_fts(instructions_fts, rowid, title, content)
+    VALUES ('delete', old.id, old.title, old.content);
+  END;
+
+  CREATE TRIGGER IF NOT EXISTS instructions_au AFTER UPDATE ON instructions BEGIN
+    INSERT INTO instructions_fts(instructions_fts, rowid, title, content)
+    VALUES ('delete', old.id, old.title, old.content);
+    INSERT INTO instructions_fts(rowid, title, content)
+    VALUES (new.id, new.title, new.content);
+  END;
 `);
 
-try {
+// Миграция для существующих БД, созданных до добавления аватаров
+const hasAvatarColumn = db.prepare("PRAGMA table_info(users)").all().some((col) => col.name === "avatar");
+if (!hasAvatarColumn) {
   db.exec("ALTER TABLE users ADD COLUMN avatar TEXT;");
-} catch (e) {
 }
 
-db.exec("DROP TABLE IF EXISTS audit_log");
+const DEFAULT_CATEGORIES = [
+  "Общие инструкции",
+  "Серверы и оборудование",
+  "Сеть и доступ",
+  "Программное обеспечение",
+  "Резервное копирование",
+  "Аварийные ситуации"
+];
 
-db.exec(`
-CREATE VIRTUAL TABLE IF NOT EXISTS instructions_fts USING fts5(
-  title, content, content='instructions', content_rowid='id', tokenize='unicode61'
-);
-CREATE TRIGGER IF NOT EXISTS instructions_ai AFTER INSERT ON instructions BEGIN
-  INSERT INTO instructions_fts(rowid,title,content) VALUES(new.id,new.title,new.content);
-END;
-CREATE TRIGGER IF NOT EXISTS instructions_ad AFTER DELETE ON instructions BEGIN
-  INSERT INTO instructions_fts(instructions_fts,rowid,title,content)
-  VALUES('delete',old.id,old.title,old.content);
-END;
-CREATE TRIGGER IF NOT EXISTS instructions_au AFTER UPDATE ON instructions BEGIN
-  INSERT INTO instructions_fts(instructions_fts,rowid,title,content)
-  VALUES('delete',old.id,old.title,old.content);
-  INSERT INTO instructions_fts(rowid,title,content) VALUES(new.id,new.title,new.content);
-END;
-`);
-
-const insertRole = db.prepare("INSERT OR IGNORE INTO roles(name) VALUES (?)");
-insertRole.run("admin");
-insertRole.run("duty_admin");
-
-const insertCategory = db.prepare("INSERT OR IGNORE INTO categories(name) VALUES (?)");
-insertCategory.run("Общие инструкции");
-insertCategory.run("Серверы и оборудование");
-insertCategory.run("Сеть и доступ");
-insertCategory.run("Программное обеспечение");
-insertCategory.run("Резервное копирование");
-insertCategory.run("Аварийные ситуации");
-
-const adminName = process.env.ADMIN_USERNAME || "admin";
-const adminPassword = process.env.ADMIN_PASSWORD || "admin123";
-const exists = db.prepare("SELECT id FROM users WHERE login = ?").get(adminName);
-if (!exists) {
-  const role = db.prepare("SELECT id FROM roles WHERE name='admin'").get();
-  db.prepare(`INSERT INTO users(role_id,full_name,login,password_hash) VALUES(?,?,?,?)`)
-    .run(role.id, "Системный администратор", adminName, bcrypt.hashSync(adminPassword, 12));
-}
-
-const dutyName = process.env.DUTY_ADMIN_USERNAME || "duty_admin";
-const dutyPassword = process.env.DUTY_ADMIN_PASSWORD || "duty_admin123";
-const dutyExists = db.prepare("SELECT id FROM users WHERE login = ?").get(dutyName);
-if (!dutyExists) {
-  const role = db.prepare("SELECT id FROM roles WHERE name='duty_admin'").get();
-  db.prepare(`INSERT INTO users(role_id,full_name,login,password_hash) VALUES(?,?,?,?)`)
-    .run(role.id, "Дежурный администратор", dutyName, bcrypt.hashSync(dutyPassword, 12));
-}
-export const dbFilePath = dbPath;
-
-// Начальное заполнение инструкциями 
-  const defaultInstructions = [
-    {
-      category: "Общие инструкции",
-      title: "Регламент взаимодействия с районным интернет-провайдером при авариях",
-      content: `## Цель регламента
+const DEFAULT_INSTRUCTIONS = [
+  {
+    category: "Общие инструкции",
+    title: "Регламент взаимодействия с районным интернет-провайдером при авариях",
+    content: `## Цель регламента
 Установление чёткого порядка действий дежурного администратора при обрыве связи со стороны районного интернет-провайдера для минимизации простоя баз данных.
 
 ## Первичная фиксация сбоя
@@ -118,11 +107,11 @@ export const dbFilePath = dbPath;
 - Свяжитесь с дежурной службой районного провайдера по выделенному номеру договора.
 - Назовите номер договора, внешний IP-адрес и результаты трассировки (\`mtr\` / \`traceroute\`).
 - Запросите номер инцидента (тикета) и ориентировочное время восстановления канала (ETR).`
-    },
-    {
-      category: "Серверы и оборудование",
-      title: "Проверка состояния сервера СУБД PostgreSQL после восстановления канала связи",
-      content: `## Проверка аппаратной и системной части
+  },
+  {
+    category: "Серверы и оборудование",
+    title: "Проверка состояния сервера СУБД PostgreSQL после восстановления канала связи",
+    content: `## Проверка аппаратной и системной части
 После возврата сетевой связности необходимо убедиться, что сервер СУБД работает в штатном режиме.
 
 ## Шаги диагностики
@@ -143,11 +132,11 @@ df -h /var/lib/postgresql
 \`\`\`bash
 tail -n 100 /var/log/postgresql/postgresql-*-main.log
 \`\`\``
-    },
-    {
-      category: "Сеть и доступ",
-      title: "Переключение маршрутизации сервера СУБД на резервный канал связи",
-      content: `## Условия переключения
+  },
+  {
+    category: "Сеть и доступ",
+    title: "Переключение маршрутизации сервера СУБД на резервный канал связи",
+    content: `## Условия переключения
 Если районный интернет-провайдер не восстанавливает связь в течение 15 минут, необходимо перевести трафик на резервный канал (второй провайдер или LTE-модем).
 
 ## Порядок действий на шлюзе
@@ -160,11 +149,11 @@ ping -c 4 <IP_резервного_шлюза>
 
 ## Проверка связности
 Убедитесь, что серверы приложений успешно подключаются к СУБД по новому маршруту и отсутствует высокая задержка (RTT).`
-    },
-    {
-      category: "Программное обеспечение",
-      title: "Устранение зависших транзакций и перезапуск служб PostgreSQL после сбоя сети",
-      content: `## Проблема
+  },
+  {
+    category: "Программное обеспечение",
+    title: "Устранение зависших транзакций и перезапуск служб PostgreSQL после сбоя сети",
+    content: `## Проблема
 При резком обрыве связи у провайдера на сервере PostgreSQL могут оставаться зависшие сессии (\`idle in transaction\`), удерживающие блокировки таблиц.
 
 ## Поиск и завершение зависших сессий
@@ -188,11 +177,11 @@ SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE pid = <ID_проц�
 \`\`\`bash
 systemctl restart pgbouncer
 \`\`\``
-    },
-    {
-      category: "Резервное копирование",
-      title: "Синхронизация репликации и проверка архивации WAL после обрыва связи",
-      content: `## Контроль отставания реплики
+  },
+  {
+    category: "Резервное копирование",
+    title: "Синхронизация репликации и проверка архивации WAL после обрыва связи",
+    content: `## Контроль отставания реплики
 Во время отсутствия интернета резервный сервер (Standby) перестаёт получать WAL-сегменты от основного сервера (Primary).
 
 ## Проверка на основном сервере (Primary)
@@ -210,11 +199,11 @@ FROM pg_stat_archiver;
 
 ## Действия при критическом отставании
 Если нужные WAL-сегменты уже удалены с Primary-сервера и реплика не может догнать мастер, выполните пересоздание реплики через \`pg_basebackup\` согласно регламенту.`
-    },
-    {
-      category: "Аварийные ситуации",
-      title: "Инструкция дежурного администратора по восстановлению сервера СУБД PostgreSQL после отказа провайдера",
-      content: `> **Критичность:** Высокая. Нарушение связи с СУБД блокирует работу всех ключевых информационных систем.
+  },
+  {
+    category: "Аварийные ситуации",
+    title: "Инструкция дежурного администратора по восстановлению сервера СУБД PostgreSQL после отказа провайдера",
+    content: `> **Критичность:** Высокая. Нарушение связи с СУБД блокирует работу всех ключевых информационных систем.
 
 ## Этап 1. Локализация аварии (0–10 минут)
 1. Зафиксируйте факт недоступности сервера СУБД извне.
@@ -230,30 +219,70 @@ FROM pg_stat_archiver;
 2. Сбросьте зависшие клиентские сессии в \`pg_stat_activity\` и перезапустите пулер соединений (**PgBouncer**).
 3. Убедитесь, что потоковая репликация и отправка резервных копий (WAL) вошли в норму.
 4. Зафиксируйте время простоя и выполненные шаги в журнале дежурств.`
-    }
-  ];
+  }
+];
 
-// Проверяем, пуста ли таблица инструкций, и записываем начальные данные
-const instructionsCount = db.prepare("SELECT COUNT(*) AS count FROM instructions").get().count;
+function ensureUser({ roleName, fullName, login, password }) {
+  const existing = db.prepare("SELECT id FROM users WHERE login = ?").get(login);
+  if (existing) return;
 
-if (instructionsCount === 0) {
-  const author = db.prepare("SELECT id FROM users WHERE login = ?").get(adminName)
-    || db.prepare("SELECT id FROM users LIMIT 1").get();
+  const role = db.prepare("SELECT id FROM roles WHERE name = ?").get(roleName);
+  db.prepare(`
+    INSERT INTO users (role_id, full_name, login, password_hash)
+    VALUES (?, ?, ?, ?)
+  `).run(role.id, fullName, login, bcrypt.hashSync(password, 12));
+}
 
-  const getCategory = db.prepare("SELECT id FROM categories WHERE name = ?");
+function seedDatabase() {
+  const insertRole = db.prepare("INSERT OR IGNORE INTO roles (name) VALUES (?)");
+  insertRole.run("admin");
+  insertRole.run("duty_admin");
+
+  const insertCategory = db.prepare("INSERT OR IGNORE INTO categories (name) VALUES (?)");
+  for (const name of DEFAULT_CATEGORIES) {
+    insertCategory.run(name);
+  }
+
+  const adminLogin = process.env.ADMIN_USERNAME || "admin";
+  ensureUser({
+    roleName: "admin",
+    fullName: "Системный администратор",
+    login: adminLogin,
+    password: process.env.ADMIN_PASSWORD || "admin123"
+  });
+
+  ensureUser({
+    roleName: "duty_admin",
+    fullName: "Дежурный администратор",
+    login: process.env.DUTY_ADMIN_USERNAME || "duty_admin",
+    password: process.env.DUTY_ADMIN_PASSWORD || "duty_admin123"
+  });
+
+  const { total } = db.prepare("SELECT COUNT(*) AS total FROM instructions").get();
+  if (total > 0) return;
+
+  const author =
+    db.prepare("SELECT id FROM users WHERE login = ?").get(adminLogin) ||
+    db.prepare("SELECT id FROM users LIMIT 1").get();
+
+  if (!author) return;
+
+  const findCategory = db.prepare("SELECT id FROM categories WHERE name = ?");
   const insertInstruction = db.prepare(`
     INSERT INTO instructions (category_id, author_id, title, content)
     VALUES (?, ?, ?, ?)
   `);
 
-  const seedMany = db.transaction((items) => {
+  const insertAll = db.transaction((items) => {
     for (const item of items) {
-      const category = getCategory.get(item.category);
-      if (category && author) {
+      const category = findCategory.get(item.category);
+      if (category) {
         insertInstruction.run(category.id, author.id, item.title, item.content);
       }
     }
   });
 
-  seedMany(defaultInstructions);
+  insertAll(DEFAULT_INSTRUCTIONS);
 }
+
+seedDatabase();

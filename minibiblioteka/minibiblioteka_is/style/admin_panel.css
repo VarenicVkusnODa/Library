@@ -34,7 +34,7 @@ button:disabled {
   cursor: not-allowed;
 }
 
-/* ==================== АВТОРИЗАЦИЯ ==================== */
+/* АВТОРИЗАЦИЯ */
 .login-wrap {
   min-height: 100vh;
   display: grid;
@@ -162,7 +162,7 @@ button:disabled {
   font-size: 13px;
 }
 
-/* ==================== ОСНОВНОЙ КАРКАС ==================== */
+/* ОСНОВНОЙ КАРКАС */
 .app-shell {
   min-height: 100vh;
 }
@@ -280,7 +280,7 @@ button:disabled {
   letter-spacing: .06em;
 }
 
-/* ==================== КОНТЕНТ ==================== */
+/* КОНТЕНТ */
 .content {
   padding: 34px;
   max-width: 1500px;
@@ -488,7 +488,7 @@ button:disabled {
   color: inherit;
 }
 
-/* ==================== ФОРМЫ И ТАБЛИЦЫ ==================== */
+/* ФОРМЫ И ТАБЛИЦЫ */
 .user-create, .editor {
   padding: 22px;
   margin-bottom: 22px;
@@ -541,7 +541,7 @@ button:disabled {
   gap: 10px;
 }
 
-/* ==================== УВЕДОМЛЕНИЯ ==================== */
+/* УВЕДОМЛЕНИЯ */
 .alert {
   padding: 12px 15px;
   border-radius: 9px;
@@ -566,7 +566,7 @@ button:disabled {
   color: #18784e;
 }
 
-/* ==================== ТЕМНАЯ ТЕМА ==================== */
+/* ТЕМНАЯ ТЕМА */
 :root[data-theme="dark"] {
   --panel: #1b2535;
   --line: #303c4e;
@@ -603,7 +603,7 @@ button:disabled {
   color: #9ae0bd;
 }
 
-/* ==================== АДАПТИВНОСТЬ ==================== */
+/* АДАПТИВНОСТЬ*/
 @media(max-width: 1000px) {
   .sidebar { width: 220px; }
   .main { margin-left: 220px; }
@@ -632,7 +632,7 @@ button:disabled {
   .login-card { padding: 28px 22px; }
 }
 
-/* ==================== КНОПКИ ТЕМЫ И МОДАЛКИ ==================== */
+/* КНОПКИ ТЕМЫ И МОДАЛКИ */
 .theme-btn {
   display: inline-flex;
   align-items: center;
