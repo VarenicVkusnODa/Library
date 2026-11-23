@@ -49,7 +49,7 @@
 
 
 ## Сборка и запуск
-- `npm run build` — собрать React-клиент.
+- `npm run build` — собрать клиентскую часть.
 - `npm start` — запустить Express, который отдаёт собранный frontend.
 - После сборки откройте `http://localhost:3001`.
 
