@@ -16,21 +16,13 @@
   --accent-text: #315fca;
   --accent-tint: #e8efff;
   --accent-tint-2: #edf2ff;
-
   --nav-active-bg: #edf2ff;
 
   /* текст */
   --muted: #7b8798;
 
   /* статусы */
-  --danger: #c23c4b;
   --danger-alt: #c34655;
-  --danger-bg: #fff0f0;
-  --danger-text: #b83242;
-
-  --success: #28a879;
-  --success-bg: #eaf8f1;
-  --success-text: #18784e;
 
   /* фокус */
   --focus: #6b91ed;
@@ -42,53 +34,11 @@
   font-synthesis: none;
 }
 
-:root[data-theme="dark"] {
-  --text: #e8edf5;
-  --bg: #111827;
-  --panel: #1b2535;
-  --line: #303c4e;
-  --line-soft: #303c4e;
-  --field: #131c2a;
-  --soft: #263348;
-
-  --accent-text: #a9c2ff;
-  --accent-tint: #263b60;
-  --accent-tint-2: #263b60;
-  --nav-active-bg: #263b60;
-
-  --muted: #95a2b5;
-
-  --danger-bg: #44252c;
-  --danger-text: #ffb9c1;
-
-  --success-bg: #1c3c32;
-  --success-text: #9ae0bd;
-
-  color-scheme: dark;
-}
-
 body { margin: 0; min-height: 100vh; }
 
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; border: 0; }
 button:disabled { opacity: .45; cursor: not-allowed; }
-
-/*ЭКРАН ВХОДА*/
-.login-wrap {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-}
-
-.login-card {
-  width: min(100%, 440px);
-  padding: 42px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  box-shadow: 0 18px 55px #1d2d4610;
-}
 
 .brand-mark {
   width: 48px;
@@ -110,19 +60,10 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   margin: 22px 0 10px;
 }
 
-.login-card h1 {
-  font-size: 30px;
-  line-height: 1.2;
-  margin: 0 0 12px;
-  letter-spacing: -.7px;
-}
+.muted { color: var(--muted); }
 
-.muted, .hint { color: var(--muted); }
-
-/* ФОРМЫ*/
-.login-card label,
-.editor label,
-.user-create label {
+/* ФОРМЫ */
+.editor label {
   display: grid;
   gap: 8px;
   font-size: 13px;
@@ -130,15 +71,11 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   margin: 18px 0;
 }
 
-.login-card input,
 .editor input,
 .editor select,
 .editor textarea,
-.user-create input,
-.user-create select,
 .toolbar input,
-.toolbar select,
-.user-actions select {
+.toolbar select {
   width: 100%;
   padding: 12px 13px;
   border: 1px solid var(--line);
@@ -148,7 +85,6 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   outline: none;
 }
 
-.login-card input:focus,
 .editor input:focus,
 .editor textarea:focus,
 .toolbar input:focus,
@@ -157,7 +93,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   box-shadow: 0 0 0 3px var(--focus-ring);
 }
 
-/*КНОПКИ */
+/* КНОПКИ */
 .primary, .secondary { padding: 11px 16px; border-radius: 10px; font-weight: 700; }
 
 .primary { background: var(--brand); color: #fff; }
@@ -169,21 +105,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   border: 1px solid var(--line);
 }
 
-.wide { width: 100%; margin-top: 12px; }
-
-.hint { font-size: 12px; text-align: center; margin: 18px 0 0; }
-
-.theme-toggle {
-  margin: 16px auto 0;
-  display: block;
-  background: transparent;
-  color: #65748b;
-  font-size: 12px;
-}
-
-.message { color: var(--danger); min-height: 18px; font-size: 13px; }
-
-/*КАРКАС ПРИЛОЖЕНИЯ */
+/* КАРКАС ПРИЛОЖЕНИЯ */
 .app-shell { min-height: 100vh; }
 
 .sidebar {
@@ -257,29 +179,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 
 .main { margin-left: 260px; }
 
-.topbar {
-  height: 68px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 34px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--line);
-  font-size: 13px;
-}
-
-.status-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  background: var(--success);
-  border-radius: 50%;
-  margin-right: 8px;
-}
-
-.top-actions { display: flex; gap: 10px; align-items: center; }
-
-.role-pill, .category-tag {
+.category-tag {
   padding: 7px 10px;
   background: var(--soft);
   border-radius: 7px;
@@ -313,7 +213,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   align-items: start;
 }
 
-.doc-list, .reader, .user-create, .table-wrap, .editor {
+.doc-list, .reader, .editor {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -359,7 +259,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .doc-info b { font-size: 13px; }
 .doc-info span, .doc-info small { font-size: 11px; color: var(--muted); }
 
-/* ПРОСМОТР ДОКУМЕНТА*/
+/* ПРОСМОТР ДОКУМЕНТА */
 .reader { min-height: 430px; padding: 25px; }
 
 .reader-head { display: flex; justify-content: space-between; align-items: center; }
@@ -381,16 +281,6 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   padding: 9px 12px;
   border-radius: 7px;
   font-family: Consolas, monospace;
-}
-
-.reader-footer {
-  border-top: 1px solid var(--line);
-  padding-top: 15px;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 11px;
-  color: #8a95a5;
 }
 
 .reader-placeholder {
@@ -427,66 +317,14 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 
 .empty b { color: inherit; }
 
-/* ПОЛЬЗОВАТЕЛИ / РЕДАКТОР*/
-.user-create, .editor { padding: 22px; margin-bottom: 22px; }
-
-.user-create h3 { margin: 0 0 15px; }
-
-.form-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(120px, 1fr));
-  gap: 12px;
-}
-
-.user-create label, .editor label { margin: 0 0 15px; }
-.user-create label { font-size: 12px; }
-.user-create button { margin-top: 4px; }
-
-/* ТАБЛИЦА */
-.table-wrap { overflow: auto; }
-
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-
-th, td {
-  text-align: left;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--line);
-  white-space: nowrap;
-}
-
-th {
-  color: #8792a2;
-  font-size: 10px;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-}
-
-tr:last-child td { border-bottom: 0; }
-
-.user-actions { display: flex; align-items: center; gap: 8px; }
-.user-actions select { width: 185px; padding: 8px; }
-
-.editor { max-width: 900px; }
+/* РЕДАКТОР */
+.editor { padding: 22px; margin-bottom: 22px; max-width: 900px; }
+.editor label { margin: 0 0 15px; }
 .editor textarea { resize: vertical; line-height: 1.6; }
 
 .form-actions { display: flex; justify-content: flex-end; gap: 10px; }
 
-/* АЛЕРТЫ*/
-.alert {
-  padding: 12px 15px;
-  border-radius: 9px;
-  margin-bottom: 15px;
-  display: flex;
-  justify-content: space-between;
-  font-size: 13px;
-}
-
-.alert button { background: transparent; font-size: 18px; }
-
-.alert.error { background: var(--danger-bg); color: var(--danger-text); }
-.alert.success { background: var(--success-bg); color: var(--success-text); }
-
-/* КНОПКА ТЕМЫ*/
+/* КНОПКА ТЕМЫ */
 .theme-btn {
   display: inline-flex;
   align-items: center;
@@ -500,7 +338,7 @@ tr:last-child td { border-bottom: 0; }
 
 .theme-btn svg { display: block; }
 
-/*МОДАЛКИ / КАТЕГОРИИ*/
+/* МОДАЛКИ / КАТЕГОРИИ */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -559,7 +397,6 @@ tr:last-child td { border-bottom: 0; }
   .main { margin-left: 220px; }
   .content { padding: 24px; }
   .layout { grid-template-columns: 1fr; }
-  .form-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 700px) {
@@ -574,18 +411,13 @@ tr:last-child td { border-bottom: 0; }
   .sidebar .nav-label, .sidebar-bottom { display: none; }
   .sidebar > .nav { width: auto; margin-right: 5px; }
   .main { margin: 0; }
-  .topbar { padding: 0 15px; }
   .content { padding: 18px; }
   .page-heading { align-items: flex-start; gap: 12px; }
   .page-heading h1 { font-size: 23px; }
   .toolbar { flex-wrap: wrap; }
   .toolbar input { flex-basis: 100%; }
   .toolbar select { flex: 1; width: auto; }
-  .form-grid { grid-template-columns: 1fr; }
   .reader { padding: 17px; }
-  .reader-footer { flex-direction: column; }
-  .top-actions .role-pill { display: none; }
-  .login-card { padding: 28px 22px; }
 }
 
 @media (max-width: 600px) {

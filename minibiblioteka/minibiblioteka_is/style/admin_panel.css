@@ -9,12 +9,6 @@
   font-synthesis: none;
 }
 
-:root[data-theme="dark"] {
-  color: #e8edf5;
-  background: #000d1b;
-  color-scheme: dark;
-}
-
 body {
   margin: 0;
   min-height: 100vh;
@@ -32,23 +26,6 @@ button {
 button:disabled {
   opacity: .45;
   cursor: not-allowed;
-}
-
-/* АВТОРИЗАЦИЯ */
-.login-wrap {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-}
-
-.login-card {
-  width: min(100%, 440px);
-  padding: 42px;
-  background: var(--panel, #fff);
-  border: 1px solid var(--line, #e4e9f0);
-  border-radius: 20px;
-  box-shadow: 0 18px 55px #1d2d4610;
 }
 
 .brand-mark {
@@ -71,18 +48,11 @@ button:disabled {
   margin: 22px 0 10px;
 }
 
-.login-card h1 {
-  font-size: 30px;
-  line-height: 1.2;
-  margin: 0 0 12px;
-  letter-spacing: -.7px;
-}
-
-.muted, .hint {
+.muted {
   color: #7b8798;
 }
 
-.login-card label, .editor label, .user-create label {
+.editor label, .user-create label {
   display: grid;
   gap: 8px;
   font-size: 13px;
@@ -90,7 +60,6 @@ button:disabled {
   margin: 18px 0;
 }
 
-.login-card input, 
 .editor input, 
 .editor select, 
 .editor textarea, 
@@ -108,7 +77,6 @@ button:disabled {
   outline: none;
 }
 
-.login-card input:focus, 
 .editor input:focus, 
 .editor textarea:focus, 
 .toolbar input:focus {
@@ -135,31 +103,6 @@ button:disabled {
   background: var(--soft, #eef2f8);
   color: inherit;
   border: 1px solid var(--line, #e1e6ee);
-}
-
-.wide {
-  width: 100%;
-  margin-top: 12px;
-}
-
-.hint {
-  font-size: 12px;
-  text-align: center;
-  margin: 18px 0 0;
-}
-
-.theme-toggle {
-  margin: 16px auto 0;
-  display: block;
-  background: transparent;
-  color: #65748b;
-  font-size: 12px;
-}
-
-.message {
-  color: #c23c4b;
-  min-height: 18px;
-  font-size: 13px;
 }
 
 /* ОСНОВНОЙ КАРКАС */
@@ -245,33 +188,7 @@ button:disabled {
   margin-left: 260px;
 }
 
-.topbar {
-  height: 68px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 34px;
-  background: var(--panel, #fff);
-  border-bottom: 1px solid var(--line, #e5eaf1);
-  font-size: 13px;
-}
-
-.status-dot {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  background: #28a879;
-  border-radius: 50%;
-  margin-right: 8px;
-}
-
-.top-actions {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-
-.role-pill, .category-tag {
+.category-tag {
   padding: 7px 10px;
   background: var(--soft, #eef2f8);
   border-radius: 7px;
@@ -434,16 +351,6 @@ button:disabled {
   font-family: Consolas, monospace;
 }
 
-.reader-footer {
-  border-top: 1px solid var(--line, #e5eaf1);
-  padding-top: 15px;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 11px;
-  color: #8a95a5;
-}
-
 .reader-placeholder {
   min-height: 380px;
   display: grid;
@@ -541,69 +448,7 @@ button:disabled {
   gap: 10px;
 }
 
-/* УВЕДОМЛЕНИЯ */
-.alert {
-  padding: 12px 15px;
-  border-radius: 9px;
-  margin-bottom: 15px;
-  display: flex;
-  justify-content: space-between;
-  font-size: 13px;
-}
-
-.alert button {
-  background: transparent;
-  font-size: 18px;
-}
-
-.alert.error {
-  background: #fff0f0;
-  color: #b83242;
-}
-
-.alert.success {
-  background: #eaf8f1;
-  color: #18784e;
-}
-
-/* ТЕМНАЯ ТЕМА */
-:root[data-theme="dark"] {
-  --panel: #1b2535;
-  --line: #303c4e;
-  --field: #131c2a;
-  --soft: #263348;
-  color: #e8edf5;
-}
-
-:root[data-theme="dark"] .muted {
-  color: #95a2b5;
-}
-
-:root[data-theme="dark"] .nav.active, 
-:root[data-theme="dark"] .nav:hover {
-  background: #263b60;
-  color: #a9c2ff;
-}
-
-:root[data-theme="dark"] .doc-icon, 
-:root[data-theme="dark"] .placeholder-icon, 
-:root[data-theme="dark"] .avatar, 
-:root[data-theme="dark"] .brand-mark {
-  background: #263b60;
-  color: #a9c2ff;
-}
-
-:root[data-theme="dark"] .alert.error {
-  background: #44252c;
-  color: #ffb9c1;
-}
-
-:root[data-theme="dark"] .alert.success {
-  background: #1c3c32;
-  color: #9ae0bd;
-}
-
-/* АДАПТИВНОСТЬ*/
+/* АДАПТИВНОСТЬ */
 @media(max-width: 1000px) {
   .sidebar { width: 220px; }
   .main { margin-left: 220px; }
@@ -618,7 +463,6 @@ button:disabled {
   .sidebar .nav-label, .sidebar-bottom { display: none; }
   .sidebar > .nav { width: auto; margin-right: 5px; }
   .main { margin: 0; }
-  .topbar { padding: 0 15px; }
   .content { padding: 18px; }
   .page-heading { align-items: flex-start; gap: 12px; }
   .page-heading h1 { font-size: 23px; }
@@ -627,9 +471,6 @@ button:disabled {
   .toolbar select { flex: 1; width: auto; }
   .form-grid { grid-template-columns: 1fr; }
   .reader { padding: 17px; }
-  .reader-footer { flex-direction: column; }
-  .top-actions .role-pill { display: none; }
-  .login-card { padding: 28px 22px; }
 }
 
 /* КНОПКИ ТЕМЫ И МОДАЛКИ */

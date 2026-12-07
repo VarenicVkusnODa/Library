@@ -14,7 +14,7 @@ export default defineConfig({
   },
   build: {
     rollupOptions: {
-      input: ["index.html", "duty_admin.html", "admin_panel.html", "instruction_editor.html"]
+      input: ["index.html", "duty_admin.html", "admin_panel.html"]
     }
   }
 });

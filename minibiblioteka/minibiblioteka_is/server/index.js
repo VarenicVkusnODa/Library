@@ -1,6 +1,5 @@
 import "dotenv/config";
 import express from "express";
-import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import bcrypt from "bcryptjs";
@@ -41,7 +40,6 @@ app.use(helmet({
     }
   }
 }));
-app.use(cors({ origin: true, credentials: true }));
 app.use(express.json({ limit: "10mb" }));
 app.use(cookieParser());
 app.use("/api/auth/login", rateLimit({
@@ -50,6 +48,14 @@ app.use("/api/auth/login", rateLimit({
   standardHeaders: true,
   legacyHeaders: false
 }));
+
+const passwordChangeLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Слишком много операций смены пароля. Попробуйте позже." }
+});
 
 // --- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ---
 
@@ -119,7 +125,7 @@ app.post("/api/auth/login", (req, res) => {
     }
 
     const token = jwt.sign(
-      { id: account.id, login: account.login, role: account.role },
+      { id: account.id, login: account.login, role: account.role, token_version: account.token_version },
       JWT_SECRET,
       { expiresIn: "8h" }
     );
@@ -143,47 +149,9 @@ app.get("/api/auth/me", authenticate, (req, res) => {
   res.json({ user: formatUser(user) });
 });
 
-app.post("/api/auth/reset-password", (req, res) => {
-  const login = cleanText(req.body?.login, 80);
-  const newPassword = typeof req.body?.new_password === "string" ? req.body.new_password : "";
-
-  if (!login || newPassword.length < 10) {
-    return res.status(400).json({ error: "Укажите логин и новый пароль (минимум 10 символов)" });
-  }
-
-  const user = db.prepare("SELECT id FROM users WHERE login = ?").get(login);
-  if (!user) {
-    return res.status(404).json({ error: "Пользователь с таким логином не найден" });
-  }
-
-  db.prepare("UPDATE users SET password_hash = ? WHERE id = ?")
-    .run(bcrypt.hashSync(newPassword, BCRYPT_ROUNDS), user.id);
-
-  res.json({ ok: true });
-});
-
 app.put("/api/users/me/avatar", authenticate, (req, res) => {
   const avatar = typeof req.body?.avatar === "string" ? req.body.avatar : null;
   db.prepare("UPDATE users SET avatar = ? WHERE id = ?").run(avatar, req.user.id);
-  res.json({ ok: true });
-});
-
-app.put("/api/users/me/password", authenticate, (req, res) => {
-  const oldPassword = typeof req.body?.old_password === "string" ? req.body.old_password : "";
-  const newPassword = typeof req.body?.new_password === "string" ? req.body.new_password : "";
-
-  if (newPassword.length < 10) {
-    return res.status(400).json({ error: "Новый пароль должен содержать не менее 10 символов" });
-  }
-
-  const user = db.prepare("SELECT password_hash FROM users WHERE id = ?").get(req.user.id);
-  if (!user || !bcrypt.compareSync(oldPassword, user.password_hash)) {
-    return res.status(400).json({ error: "Неверный текущий пароль" });
-  }
-
-  db.prepare("UPDATE users SET password_hash = ? WHERE id = ?")
-    .run(bcrypt.hashSync(newPassword, BCRYPT_ROUNDS), req.user.id);
-
   res.json({ ok: true });
 });
 
@@ -195,7 +163,6 @@ app.delete("/api/users/me", authenticate, (req, res) => {
     return res.status(400).json({ error: "Нельзя удалить последнего администратора" });
   }
 
-  // Передаём инструкции другому администратору, чтобы не потерять базу знаний
   const deleteAccount = db.transaction(() => {
     const successor = db.prepare(`
       SELECT u.id
@@ -297,7 +264,6 @@ app.get("/api/instructions", authenticate, (req, res) => {
     return res.json(rows);
   }
 
-  // Экранируем спецсимволы FTS5 и собираем префиксный поисковый запрос
   const terms = query
     .replace(/[^\p{L}\p{N}\s_-]/gu, " ")
     .trim()
@@ -408,6 +374,48 @@ app.get("/api/users", authenticate, requireAdmin, (_req, res) => {
   `).all();
 
   res.json(users);
+});
+
+app.put("/api/users/:id/password", authenticate, requireAdmin, passwordChangeLimiter, (req, res) => {
+  const id = parsePositiveId(req.params.id);
+  if (!id) return res.status(400).json({ error: "Некорректный пользователь" });
+
+  const adminPassword = typeof req.body?.admin_password === "string" ? req.body.admin_password : "";
+  if (!adminPassword) {
+    return res.status(400).json({ error: "Введите свой пароль для подтверждения операции" });
+  }
+
+  const admin = db.prepare("SELECT password_hash FROM users WHERE id = ?").get(req.user.id);
+  if (!admin || !bcrypt.compareSync(adminPassword, admin.password_hash)) {
+    return res.status(403).json({ error: "Неверный пароль администратора" });
+  }
+
+  const target = db.prepare(`
+    SELECT u.id, u.login, r.name AS role
+    FROM users u
+    JOIN roles r ON r.id = u.role_id
+    WHERE u.id = ?
+  `).get(id);
+  if (!target || !["admin", "duty_admin"].includes(target.role)) {
+    return res.status(404).json({ error: "Пользователь не найден" });
+  }
+
+  const newPassword = typeof req.body?.new_password === "string" ? req.body.new_password : "";
+  if (newPassword.length < 12 || newPassword.length > 128) {
+    return res.status(400).json({ error: "Пароль должен содержать от 12 до 128 символов" });
+  }
+
+  const passwordHash = bcrypt.hashSync(newPassword, BCRYPT_ROUNDS);
+  const changePassword = db.transaction(() => {
+    db.prepare(`UPDATE users SET password_hash = ?, token_version = token_version + 1 WHERE id = ?`)
+      .run(passwordHash, id);
+    db.prepare(`INSERT INTO audit_log (actor_user_id, target_user_id, action) VALUES (?, ?, ?)`)
+      .run(req.user.id, id, "admin_password_reset");
+  });
+  changePassword();
+
+  res.set("Cache-Control", "no-store");
+  res.json({ ok: true, login: target.login, password: newPassword, must_login_again: id === req.user.id });
 });
 
 app.post("/api/users", authenticate, requireAdmin, (req, res) => {

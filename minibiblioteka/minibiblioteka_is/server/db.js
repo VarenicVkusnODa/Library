@@ -23,8 +23,7 @@ db.exec(`
     full_name VARCHAR(100) NOT NULL DEFAULT '',
     login VARCHAR(100) NOT NULL UNIQUE COLLATE NOCASE,
     password_hash VARCHAR(60) NOT NULL,
-    session_token TEXT,
-    access_level INTEGER,
+    token_version INTEGER NOT NULL DEFAULT 0,
     avatar TEXT
   );
 
@@ -48,7 +47,14 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_instructions_author ON instructions(author_id);
   CREATE INDEX IF NOT EXISTS idx_instructions_updated ON instructions(updated_at DESC);
 
-  DROP TABLE IF EXISTS audit_log;
+  CREATE TABLE IF NOT EXISTS audit_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    actor_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    target_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    action TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );
+  CREATE INDEX IF NOT EXISTS idx_audit_log_created_at ON audit_log(created_at DESC);
 
   CREATE VIRTUAL TABLE IF NOT EXISTS instructions_fts USING fts5(
     title,
@@ -76,9 +82,12 @@ db.exec(`
   END;
 `);
 
-// Миграция для существующих БД, созданных до добавления аватаров
-const hasAvatarColumn = db.prepare("PRAGMA table_info(users)").all().some((col) => col.name === "avatar");
-if (!hasAvatarColumn) {
+// Миграции для существующих БД
+const userColumns = db.prepare("PRAGMA table_info(users)").all();
+if (!userColumns.some((col) => col.name === "token_version")) {
+  db.exec("ALTER TABLE users ADD COLUMN token_version INTEGER NOT NULL DEFAULT 0;");
+}
+if (!userColumns.some((col) => col.name === "avatar")) {
   db.exec("ALTER TABLE users ADD COLUMN avatar TEXT;");
 }
 

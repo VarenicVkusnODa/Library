@@ -1,4 +1,4 @@
-/* КУРСОР И ФОНАРИК */
+/* КУРСОР */
 @media (hover: hover) and (pointer: fine) {
   html,
   body,
@@ -70,36 +70,6 @@ body.custom-cursor-active .cursor-ring {
   border-color: #a9c2ff;
 }
 
-.flashlight-overlay {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 9990;
-  opacity: 0;
-  transition: opacity 0.35s ease;
-  background: radial-gradient(
-    circle var(--light-radius, 210px) at var(--mx, 50%) var(--my, 50%),
-    rgba(255, 244, 214, 0.15) 0%,
-    rgba(255, 224, 150, 0.05) 45%,
-    rgba(10, 14, 23, 0.72) 85%,
-    rgba(8, 11, 19, 0.88) 100%
-  );
-}
-
-:root[data-theme="dark"] body.flashlight-on .flashlight-overlay {
-  opacity: 1;
-}
-
-:root[data-theme="dark"] body.flashlight-on .cursor-dot {
-  background: #ffd166;
-  box-shadow: 0 0 12px #ffd166;
-}
-
-:root[data-theme="dark"] body.flashlight-on .cursor-ring {
-  border-color: rgba(255, 209, 102, 0.8);
-  box-shadow: 0 0 24px rgba(255, 209, 102, 0.25);
-}
-
 .floating-controls {
   position: fixed;
   top: 24px;
@@ -112,13 +82,6 @@ body.custom-cursor-active .cursor-ring {
 
 .floating-controls .floating-theme-btn {
   position: static;
-}
-
-.flashlight-btn.active {
-  background: #ffd166;
-  color: #1b2535;
-  border-color: #ffd166;
-  box-shadow: 0 0 16px rgba(255, 209, 102, 0.45);
 }
 
 @media (max-width: 1000px) {

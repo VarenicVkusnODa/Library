@@ -84,97 +84,174 @@
 /* Личный кабинет */
 .profile-wrap {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1040px;
   margin: 0 auto;
+}
+
+.profile-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin: 0 0 20px;
+  padding: 28px 32px;
+  overflow: hidden;
+  border: 1px solid var(--line, #e5eaf1);
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--panel, #fff) 0%, var(--soft, #f3f6fc) 100%);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04);
+}
+
+.profile-hero::after {
+  content: "";
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  right: -80px;
+  top: -120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(49, 95, 202, 0.1) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.profile-hero-avatar {
+  position: relative;
+  z-index: 1;
+  width: 84px !important;
+  height: 84px !important;
+  flex: 0 0 84px;
+  border: 3px solid var(--panel, #fff);
+  box-shadow: 0 6px 20px rgba(49, 95, 202, 0.14);
+  font-size: 28px !important;
+}
+
+.profile-hero-copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.profile-kicker {
+  margin: 0;
+  color: var(--muted, #7b8798);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.profile-hero-copy h2 {
+  margin: 0;
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.profile-role {
+  display: inline-flex;
+  margin-top: 2px;
 }
 
 .profile-grid {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 24px;
-  align-items: start;
-}
-
-.profile-side {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-@media (max-width: 900px) {
-  .profile-grid { grid-template-columns: 1fr; }
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
 }
 
 .profile-card {
-  background: var(--panel, #fff);
-  border: 1px solid var(--line, #e5eaf1);
-  border-radius: 16px;
-  padding: 28px;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+  justify-content: space-between;
+  background: var(--panel, #fff);
+  border: 1px solid var(--line, #e5eaf1);
+  border-radius: 18px;
+  padding: 24px 28px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.03);
 }
 
-.profile-section h3 {
-  margin: 0 0 18px;
-  font-size: 17px;
-  letter-spacing: -0.01em;
+.profile-security-card {
+  grid-column: 1 / -1;
 }
 
-.profile-section.border-top {
-  border-top: 1px solid var(--line, #e5eaf1);
-  margin-top: 26px;
-  padding-top: 26px;
+.profile-card-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 18px;
 }
 
-.avatar-row { display: flex; align-items: center; gap: 20px; }
-.avatar-actions { display: flex; flex-direction: column; gap: 8px; }
-.avatar-btns { display: flex; align-items: center; gap: 10px; }
-.avatar-hint, .hint-text { font-size: 12px; }
-.hint-text { line-height: 1.5; margin: 0 0 20px; }
+.profile-card-heading h3 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
 
-.profile-form label {
+.avatar-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin: auto 0;
+}
+
+.avatar-actions {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  margin-bottom: 16px;
 }
 
-.profile-form input {
-  width: 100%;
-  padding: 12px 14px;
-  border: 1px solid var(--line, #e1e6ee);
-  border-radius: 10px;
-  background: var(--field, #fff);
-  color: inherit;
-  outline: none;
+.avatar-btns {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-.profile-form input:focus {
-  border-color: #6b91ed;
-  box-shadow: 0 0 0 3px #4778e51a;
+.avatar-hint {
+  font-size: 12px;
 }
 
-.info-list { display: flex; flex-direction: column; }
+.profile-edit-avatar {
+  width: 74px !important;
+  height: 74px !important;
+  flex: 0 0 74px;
+  font-size: 25px !important;
+}
+
+.profile-description {
+  margin: 0;
+  color: var(--muted, #64748b);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.info-list {
+  display: flex;
+  flex-direction: column;
+}
 
 .info-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  padding: 14px 0;
+  padding: 13px 0;
   border-bottom: 1px solid var(--line, #f1f4f8);
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
-.info-row:first-child { padding-top: 0; }
-.info-row:last-child { border-bottom: none; padding-bottom: 0; }
-.info-row span:first-child { color: #7b8798; }
+.info-row:first-child { padding-top: 2px; }
+.info-row:last-child { border-bottom: none; padding-bottom: 2px; }
+.info-row span:first-child { color: var(--muted, #7b8798); }
 
 .role-badge {
-  padding: 5px 10px;
+  padding: 5px 11px;
   border-radius: 8px;
   font-size: 12px;
   font-weight: 700;
@@ -182,7 +259,11 @@
   color: #315fca;
 }
 
-.profile-danger-row { display: flex; justify-content: flex-start; }
+.profile-danger-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
 
 .profile-danger-row button.danger {
   color: #c34655;
@@ -193,7 +274,7 @@
 
 .profile-danger-row button.danger:hover {
   background: #c34655;
-  color: white;
+  color: #ffffff;
   border-color: #c34655;
 }
 
@@ -229,6 +310,9 @@
 }
 
 /* Таблица пользователей */
+.users-heading { align-items: center; gap: 16px; }
+.users-heading #backup { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; }
+
 .users-table {
   width: 100% !important;
   table-layout: fixed !important;
@@ -349,7 +433,6 @@
   font-size: 16px;
   line-height: 1;
 }
-
 .modal-close:hover { background: var(--soft, #eef2f8); color: inherit; }
 
 /* Поиск и тулбар */
@@ -362,27 +445,23 @@
   align-items: center;
   justify-content: center;
 }
-
 .search-box {
   position: relative;
   flex: 1;
   display: flex;
   align-items: center;
 }
-
 .search-box .search-icon {
   position: absolute;
   left: 14px;
   color: #7b8798;
   pointer-events: none;
 }
-
 .search-box input {
   width: 100%;
   padding-left: 40px !important;
   padding-right: 36px !important;
 }
-
 .search-clear {
   position: absolute;
   right: 10px;
@@ -395,7 +474,6 @@
   font-size: 13px;
   line-height: 1;
 }
-
 .search-clear:hover { background: var(--soft, #eef2f8); color: inherit; }
 
 /* Сетка каталога и левый список инструкций */
@@ -403,58 +481,49 @@
   align-items: stretch !important;
   min-height: calc(100vh - 220px);
 }
-
 .doc-list, .reader {
-  display: flex;
-  flex-direction: column;
+display: flex;
+flex-direction: column;
 }
-
 .doc-list { position: relative; }
-
 .doc-list .empty {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  margin-top: -36px;
+flex: 1;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+margin-top: -36px;
 }
-
 .reader .reader-placeholder {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
+flex: 1;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
 }
-
 .doc-card {
-  position: relative;
-  border-radius: 10px;
-  border-top-color: transparent !important;
-  border-left: 3px solid transparent;
-  padding: 13px 12px !important;
-  margin-bottom: 4px;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+position: relative;
+border-radius: 10px;
+border-top-color: transparent !important;
+border-left: 3px solid transparent;
+padding: 13px 12px !important;
+margin-bottom: 4px;
+transition: background-color 0.15s ease, border-color 0.15s ease;
 }
-
 .doc-card .doc-icon {
-  flex-shrink: 0;
-  transition: background-color 0.15s ease, color 0.15s ease;
+flex-shrink: 0;
+transition: background-color 0.15s ease, color 0.15s ease;
 }
-
 .doc-card .doc-info b {
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 1.4;
+font-size: 13.5px;
+font-weight: 600;
+line-height: 1.4;
 }
-
 .doc-card .doc-arrow {
-  color: #8a95a5;
-  font-size: 16px;
-  transition: transform 0.15s ease, color 0.15s ease;
+color: #8a95a5;
+font-size: 16px;
+transition: transform 0.15s ease, color 0.15s ease;
 }
-
 .doc-card.chosen {
 background: rgba(49, 95, 202, 0.09) !important;
 border-left-color: #315fca !important;
@@ -761,6 +830,7 @@ padding: 8px 4px 0;
 --soft: var(--bg-elevated);
 color: var(--text-primary);
 background: var(--bg-canvas);
+color-scheme: dark;
 }
 :root[data-theme="dark"] body {
 background: var(--bg-canvas);
@@ -775,7 +845,6 @@ border-right: 1px solid var(--border-subtle);
 :root[data-theme="dark"] .user-create,
 :root[data-theme="dark"] .table-wrap,
 :root[data-theme="dark"] .editor,
-:root[data-theme="dark"] .profile-card,
 :root[data-theme="dark"] .modal {
 background: var(--bg-surface);
 border: 1px solid var(--border-subtle);
@@ -839,7 +908,6 @@ box-shadow: 0 0 14px rgba(245, 158, 11, 0.35);
 :root[data-theme="dark"] .nav:hover { background: rgba(255, 255, 255, 0.04); color: var(--text-primary); }
 :root[data-theme="dark"] .nav.active { background: var(--accent-soft); color: #93c5fd; font-weight: 600; }
 :root[data-theme="dark"] .user-chip,
-:root[data-theme="dark"] .info-row,
 :root[data-theme="dark"] .editor .form-actions {
 border-color: var(--border-subtle);
 }
@@ -910,14 +978,12 @@ background: rgba(59, 130, 246, 0.18);
 border-color: rgba(59, 130, 246, 0.45);
 color: #bfdbfe;
 }
-:root[data-theme="dark"] .icon-action-btn.danger,
-:root[data-theme="dark"] .profile-danger-row button.danger {
+:root[data-theme="dark"] .icon-action-btn.danger {
 background: rgba(239, 68, 68, 0.1);
 color: #fca5a5;
 border: 1px solid rgba(239, 68, 68, 0.24);
 }
-:root[data-theme="dark"] .icon-action-btn.danger:hover,
-:root[data-theme="dark"] .profile-danger-row button.danger:hover {
+:root[data-theme="dark"] .icon-action-btn.danger:hover {
 background: rgba(239, 68, 68, 0.22);
 border-color: rgba(239, 68, 68, 0.5);
 color: #fecaca;
@@ -931,6 +997,42 @@ border-color: rgba(169, 194, 255, 0.25);
 background: rgba(169, 194, 255, 0.18);
 border-color: rgba(169, 194, 255, 0.45);
 }
+/* Контрастная тёмная тема для Личного кабинета */
+:root[data-theme="dark"] .profile-hero {
+background: linear-gradient(135deg, #1b2436 0%, #232f46 100%);
+border-color: rgba(148, 163, 184, 0.24);
+box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+}
+:root[data-theme="dark"] .profile-hero::after {
+background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, transparent 70%);
+}
+:root[data-theme="dark"] .profile-hero-avatar {
+border-color: #2c3a54;
+background: #26334a;
+}
+:root[data-theme="dark"] .profile-card {
+background: #192233;
+border-color: rgba(148, 163, 184, 0.22);
+box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
+}
+:root[data-theme="dark"] .profile-security-card {
+background: #1c2638;
+}
+:root[data-theme="dark"] .info-row {
+border-bottom-color: rgba(148, 163, 184, 0.16);
+}
+:root[data-theme="dark"] .profile-danger-row button.danger {
+  background: transparent;
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.38);
+}
+
+:root[data-theme="dark"] .profile-danger-row button.danger:hover {
+  background: #c34655;
+  color: #ffffff;
+  border-color: #c34655;
+}
+
 /* Тёмная тема для EasyMDE */
 :root[data-theme="dark"] .EasyMDEContainer {
 border: 1px solid rgba(148, 163, 184, 0.16) !important;
@@ -986,12 +1088,10 @@ border-top: 1px solid rgba(148, 163, 184, 0.12) !important;
 padding: 6px 12px !important;
 color: #64748b !important;
 }
-
-/*Единая плавная смена темы*/
+/* Единая плавная смена темы */
 html,
 body,
 .sidebar,
-.topbar,
 .content,
 .doc-list,
 .reader,
@@ -999,6 +1099,7 @@ body,
 .table-wrap,
 .editor,
 .profile-card,
+.profile-hero,
 .modal,
 .doc-card,
 .doc-icon,
@@ -1027,324 +1128,743 @@ input,
 select,
 textarea,
 button {
-  transition:
-    background-color 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-    background-image 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-    color 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-    border-color 0.32s cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow 0.32s cubic-bezier(0.4, 0, 0.2, 1);
+transition:
+background-color 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+background-image 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+color 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+border-color 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+box-shadow 0.32s cubic-bezier(0.4, 0, 0.2, 1);
 }
-
-/*Современные выпадающие списки */
+/* Современные выпадающие списки */
 .native-select-hidden {
-  position: absolute !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-  width: 0 !important;
-  height: 0 !important;
+position: absolute !important;
+opacity: 0 !important;
+pointer-events: none !important;
+width: 0 !important;
+height: 0 !important;
 }
-
 .cselect {
-  position: relative;
-  width: 100%;
-  user-select: none;
+position: relative;
+width: 100%;
+user-select: none;
 }
-
-/* В тулбаре и таблице сохраняем точную ширину */
 .toolbar .cselect {
-  width: 220px;
-  flex-shrink: 0;
+width: 220px;
+flex-shrink: 0;
 }
-
 .users-table .user-actions .cselect {
-  width: 250px;
-  min-width: 250px;
-  max-width: 250px;
+width: 250px;
+min-width: 250px;
+max-width: 250px;
 }
-
 .cselect-trigger {
-  width: 100%;
-  height: 44px;
-  padding: 0 13px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  background: var(--field, #fff);
-  border: 1px solid var(--line, #e1e6ee);
-  border-radius: 10px;
-  color: inherit;
-  font-size: 13.5px;
-  font-weight: 500;
-  text-align: left;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+width: 100%;
+height: 44px;
+padding: 0 13px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 10px;
+background: var(--field, #fff);
+border: 1px solid var(--line, #e1e6ee);
+border-radius: 10px;
+color: inherit;
+font-size: 13.5px;
+font-weight: 500;
+text-align: left;
+transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
-
 .users-table .user-actions .cselect-trigger {
-  height: 38px;
-  padding: 0 12px;
-  border-radius: 8px;
-  font-size: 13px;
+height: 38px;
+padding: 0 12px;
+border-radius: 8px;
+font-size: 13px;
 }
-
 .cselect-trigger:hover {
-  border-color: #b8c4d6;
+border-color: #b8c4d6;
 }
-
 .cselect.is-open .cselect-trigger {
-  border-color: var(--brand, #315fca);
-  box-shadow: 0 0 0 3px rgba(49, 95, 202, 0.14);
+border-color: var(--brand, #315fca);
+box-shadow: 0 0 0 3px rgba(49, 95, 202, 0.14);
 }
-
 .cselect-value {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
 }
-
 .cselect-arrow {
-  display: inline-flex;
-  color: var(--muted, #7b8798);
-  flex-shrink: 0;
-  transition: transform 0.2s ease, color 0.15s ease;
+display: inline-flex;
+color: var(--muted, #7b8798);
+flex-shrink: 0;
+transition: transform 0.2s ease, color 0.15s ease;
 }
-
 .cselect.is-open .cselect-arrow {
-  transform: rotate(180deg);
-  color: var(--brand, #315fca);
+transform: rotate(180deg);
+color: var(--brand, #315fca);
 }
-
 /* Выпадающее меню */
 .cselect-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  z-index: 45;
-  padding: 5px;
-  background: var(--panel, #fff);
-  border: 1px solid var(--line, #e1e6ee);
-  border-radius: 12px;
-  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.12);
-  max-height: 260px;
-  overflow-y: auto;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-6px) scale(0.98);
-  transform-origin: top center;
-  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+position: absolute;
+top: calc(100% + 6px);
+left: 0;
+right: 0;
+z-index: 45;
+padding: 5px;
+background: var(--panel, #fff);
+border: 1px solid var(--line, #e1e6ee);
+border-radius: 12px;
+box-shadow: 0 14px 34px rgba(15, 23, 42, 0.12);
+max-height: 260px;
+overflow-y: auto;
+opacity: 0;
+visibility: hidden;
+transform: translateY(-6px) scale(0.98);
+transform-origin: top center;
+transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
 }
-
 .cselect.is-open .cselect-menu {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0) scale(1);
+opacity: 1;
+visibility: visible;
+transform: translateY(0) scale(1);
 }
-
 .cselect-option {
-  width: 100%;
-  padding: 9px 11px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  border-radius: 8px;
-  background: transparent;
-  color: inherit;
-  font-size: 13.5px;
-  font-weight: 400;
-  text-align: left;
-  transition: background-color 0.12s ease, color 0.12s ease;
+width: 100%;
+padding: 9px 11px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+border-radius: 8px;
+background: transparent;
+color: inherit;
+font-size: 13.5px;
+font-weight: 400;
+text-align: left;
+transition: background-color 0.12s ease, color 0.12s ease;
 }
-
 .cselect-option:hover {
-  background: var(--soft, #eef2f8);
+background: var(--soft, #eef2f8);
 }
-
 .cselect-option.is-selected {
-  background: rgba(49, 95, 202, 0.09);
-  color: #315fca;
-  font-weight: 600;
+background: rgba(49, 95, 202, 0.09);
+color: #315fca;
+font-weight: 600;
 }
-
 .cselect-option svg {
-  flex-shrink: 0;
-  color: #315fca;
+flex-shrink: 0;
+color: #315fca;
 }
-
 /* Тёмная тема для кастомных списков */
 :root[data-theme="dark"] .cselect-trigger {
-  background: var(--bg-elevated, #1e2738);
-  border-color: var(--border-subtle, rgba(148, 163, 184, 0.14));
-  color: var(--text-primary, #f1f5f9);
+background: var(--bg-elevated, #1e2738);
+border-color: var(--border-subtle, rgba(148, 163, 184, 0.14));
+color: var(--text-primary, #f1f5f9);
 }
-
 :root[data-theme="dark"] .cselect-trigger:hover {
-  border-color: var(--border-strong, rgba(148, 163, 184, 0.26));
-  background: var(--bg-elevated-hover, #263247);
+border-color: var(--border-strong, rgba(148, 163, 184, 0.26));
+background: var(--bg-elevated-hover, #263247);
 }
-
 :root[data-theme="dark"] .cselect.is-open .cselect-trigger {
-  border-color: var(--accent, #3b82f6);
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+border-color: var(--accent, #3b82f6);
+box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
 }
-
 :root[data-theme="dark"] .cselect.is-open .cselect-arrow {
-  color: #93c5fd;
+color: #93c5fd;
 }
-
 :root[data-theme="dark"] .cselect-menu {
-  background: #1a2232;
-  border-color: var(--border-strong, rgba(148, 163, 184, 0.2));
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+background: #1a2232;
+border-color: var(--border-strong, rgba(148, 163, 184, 0.2));
+box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
 }
-
 :root[data-theme="dark"] .cselect-option {
+color: #cbd5e1;
+}
+:root[data-theme="dark"] .cselect-option:hover {
+background: rgba(255, 255, 255, 0.06);
+color: #f1f5f9;
+}
+:root[data-theme="dark"] .cselect-option.is-selected {
+background: rgba(59, 130, 246, 0.16);
+color: #93c5fd;
+}
+:root[data-theme="dark"] .cselect-option svg {
+color: #60a5fa;
+}
+@media (max-width: 700px) {
+.toolbar .cselect {
+flex: 1;
+width: auto;
+}
+}
+.table-wrap {
+overflow: visible !important;
+}
+@media (max-width: 900px) {
+.table-wrap {
+overflow-x: auto !important;
+}
+}
+/* Поддержка открытия меню вверх */
+.cselect.drop-up .cselect-menu {
+top: auto;
+bottom: calc(100% + 6px);
+transform: translateY(6px) scale(0.98);
+transform-origin: bottom center;
+}
+.cselect.drop-up.is-open .cselect-menu {
+transform: translateY(0) scale(1);
+}
+/* Модальное окно подтверждения */
+.confirm-backdrop {
+z-index: 120;
+opacity: 0;
+background: rgba(15, 23, 42, 0.45);
+backdrop-filter: blur(2px);
+transition: opacity 0.18s ease;
+}
+:root[data-theme="dark"] .confirm-backdrop {
+background: rgba(6, 9, 15, 0.72);
+}
+.confirm-backdrop.is-visible {
+opacity: 1;
+}
+.confirm-modal {
+width: min(100%, 400px);
+padding: 22px 24px 24px;
+border-radius: 16px;
+background: #ffffff !important;
+border: 1px solid #e1e6ee !important;
+color: #202938 !important;
+box-shadow: 0 20px 50px rgba(15, 23, 42, 0.16) !important;
+transform: translateY(8px) scale(0.97);
+transition: transform 0.18s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+:root[data-theme="dark"] .confirm-modal {
+background: #1a2334 !important;
+border: 1px solid rgba(148, 163, 184, 0.2) !important;
+color: #f1f5f9 !important;
+box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55) !important;
+}
+.confirm-backdrop.is-visible .confirm-modal {
+transform: translateY(0) scale(1);
+}
+.confirm-head {
+margin-bottom: 12px;
+padding: 0 32px;
+}
+.confirm-head h3 {
+font-size: 17px;
+font-weight: 700;
+letter-spacing: -0.01em;
+}
+.confirm-text {
+margin: 0 0 20px;
+text-align: center;
+font-size: 13.5px;
+line-height: 1.55;
+color: #7b8798;
+}
+:root[data-theme="dark"] .confirm-text {
+color: #94a3b8;
+}
+.confirm-submit {
+width: 100%;
+height: 44px;
+border-radius: 10px;
+font-size: 14px;
+font-weight: 700;
+}
+.confirm-danger-btn {
+background: rgba(195, 70, 85, 0.1) !important;
+color: #c34655 !important;
+border: 1px solid rgba(195, 70, 85, 0.35) !important;
+box-shadow: none !important;
+}
+.confirm-danger-btn:hover {
+background: #c34655 !important;
+color: #ffffff !important;
+border-color: #c34655 !important;
+}
+:root[data-theme="dark"] .confirm-danger-btn {
+background: rgba(239, 68, 68, 0.12) !important;
+color: #fca5a5 !important;
+border: 1px solid rgba(239, 68, 68, 0.32) !important;
+box-shadow: none !important;
+}
+:root[data-theme="dark"] .confirm-danger-btn:hover {
+background: rgba(239, 68, 68, 0.24) !important;
+border-color: rgba(239, 68, 68, 0.55) !important;
+color: #ffffff !important;
+}
+:root:not([data-theme="dark"]) #flashlight-toggle {
+display: none;
+}
+@media (max-width: 900px) {
+.profile-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+.profile-hero { padding: 22px; gap: 16px; }
+.profile-hero-avatar { width: 68px !important; height: 68px !important; flex-basis: 68px; }
+.profile-card { padding: 20px; }
+.avatar-row { align-items: flex-start; flex-wrap: wrap; }
+.avatar-btns { flex-wrap: wrap; }
+.users-heading { align-items: flex-start; flex-direction: column; }
+}
+/* Встроенные диалоги управления паролями */
+.password-modal-backdrop { z-index: 140; }
+.password-modal { width: min(100%, 460px); }
+.password-modal-subtitle { margin-bottom: 18px; }
+.password-modal-form { display: grid; gap: 15px; }
+
+password-modal-label { display: grid; gap: 8px; color: var(--text-primary, #202938); font-size: 13px; font-weight: 650; }
+.password-modal input {
+width: 100%; min-width: 0; height: 43px; padding: 10px 12px;
+border: 1px solid var(--line, #dce3ed); border-radius: 9px;
+color: var(--text-primary, #202938); background: var(--field, #fff);
+font: inherit; font-size: 13px;
+}
+.password-modal input:focus { outline: none; border-color: #6b91ed; box-shadow: 0 0 0 3px rgba(71, 120, 229, .12); }
+.password-modal-input-row { display: flex; align-items: center; gap: 8px; }
+.password-modal-input-row input { flex: 1; }
+.password-inline-btn { flex: 0 0 auto; min-width: 86px; min-height: 42px; padding: 8px 12px; }
+.password-generate-btn { justify-self: start; min-height: 36px; margin-top: 2px; padding: 7px 12px; font-size: 12px; }
+.password-modal-hint { margin: 0; color: var(--muted, #7b8798); font-size: 12px; line-height: 1.55; }
+.password-modal-actions { display: flex; gap: 10px; margin-top: 4px; }
+.password-modal-actions button { flex: 1; min-height: 43px; }
+.password-result-hint { margin: 0 0 14px; text-align: left; }
+.password-result-row { margin-bottom: 18px; }
+.password-result-row input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .02em; }
+.password-result-done { width: 100%; }
+:root[data-theme="dark"] .password-modal-label { color: var(--text-primary, #f1f5f9); }
+:root[data-theme="dark"] .password-modal input { color: var(--text-primary, #f1f5f9); background: var(--bg-elevated, #263348); border-color: var(--border-subtle, #3b475a); }
+@media (max-width: 520px) {
+.password-modal { padding: 20px 18px; }
+.password-modal-input-row { align-items: stretch; flex-direction: column; }
+.password-inline-btn { width: 100%; }
+}
+:root[data-theme="dark"] .profile-description {
   color: #cbd5e1;
 }
 
-:root[data-theme="dark"] .cselect-option:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: #f1f5f9;
+/*Модальное окно изменения паролч*/
+.password-modal {
+  --pm-bg: #ffffff;
+  --pm-border: #e2e8f0;
+  --pm-shadow: 0 24px 48px rgba(15, 23, 42, 0.18);
+  --pm-title: #0f172a;
+  --pm-text: #334155;
+  --pm-muted: #64748b;
+
+  --pm-badge-bg: #f1f5f9;
+  --pm-badge-border: #e2e8f0;
+  --pm-badge-text: #475569;
+  --pm-badge-bold: #0f172a;
+
+  --pm-pill-bg: #eff6ff;
+  --pm-pill-border: #bfdbfe;
+  --pm-pill-text: #2563eb;
+  --pm-pill-hover-bg: #dbeafe;
+
+  --pm-input-bg: #f8fafc;
+  --pm-input-focus-bg: #ffffff;
+  --pm-input-border: #cbd5e1;
+  --pm-input-text: #0f172a;
+  --pm-placeholder: #94a3b8;
+
+  --pm-eye-hover-bg: #e2e8f0;
+  --pm-eye-hover-text: #0f172a;
+
+  --pm-info-bg: #f8fafc;
+  --pm-info-border: #e2e8f0;
+  --pm-info-text: #475569;
+  --pm-info-icon: #3b82f6;
+
+  --pm-warn-bg: #fffbeb;
+  --pm-warn-border: #fde68a;
+  --pm-warn-text: #92400e;
+  --pm-warn-icon: #d97706;
+
+  --pm-sec-bg: #ffffff;
+  --pm-sec-border: #cbd5e1;
+  --pm-sec-text: #334155;
+  --pm-sec-hover-bg: #f1f5f9;
 }
 
-:root[data-theme="dark"] .cselect-option.is-selected {
-  background: rgba(59, 130, 246, 0.16);
-  color: #93c5fd;
+/* === 2. ПЕРЕМЕННЫЕ ДЛЯ ТЁМНОЙ ТЕМЫ === */
+/* Сработает, если на html или body есть data-theme="dark", class="dark" или class="dark-theme" */
+:is([data-theme="dark"], .dark, .dark-theme) .password-modal {
+  --pm-bg: #171e29;
+  --pm-border: rgba(255, 255, 255, 0.1);
+  --pm-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+  --pm-title: #f8fafc;
+  --pm-text: #cbd5e1;
+  --pm-muted: #94a3b8;
+
+  --pm-badge-bg: rgba(255, 255, 255, 0.05);
+  --pm-badge-border: rgba(255, 255, 255, 0.1);
+  --pm-badge-text: #94a3b8;
+  --pm-badge-bold: #f8fafc;
+
+  --pm-pill-bg: rgba(59, 130, 246, 0.14);
+  --pm-pill-border: rgba(59, 130, 246, 0.3);
+  --pm-pill-text: #60a5fa;
+  --pm-pill-hover-bg: rgba(59, 130, 246, 0.24);
+
+  --pm-input-bg: #0f151e;
+  --pm-input-focus-bg: #0b1017;
+  --pm-input-border: rgba(255, 255, 255, 0.12);
+  --pm-input-text: #f8fafc;
+  --pm-placeholder: #64748b;
+
+  --pm-eye-hover-bg: rgba(255, 255, 255, 0.08);
+  --pm-eye-hover-text: #f8fafc;
+
+  --pm-info-bg: rgba(59, 130, 246, 0.08);
+  --pm-info-border: rgba(59, 130, 246, 0.2);
+  --pm-info-text: #94a3b8;
+  --pm-info-icon: #60a5fa;
+
+  --pm-warn-bg: rgba(245, 158, 11, 0.1);
+  --pm-warn-border: rgba(245, 158, 11, 0.25);
+  --pm-warn-text: #fcd34d;
+  --pm-warn-icon: #fbbf24;
+
+  --pm-sec-bg: rgba(255, 255, 255, 0.04);
+  --pm-sec-border: rgba(255, 255, 255, 0.12);
+  --pm-sec-text: #e2e8f0;
+  --pm-sec-hover-bg: rgba(255, 255, 255, 0.09);
 }
 
-:root[data-theme="dark"] .cselect-option svg {
-  color: #60a5fa;
-}
-
-@media (max-width: 700px) {
-  .toolbar .cselect {
-    flex: 1;
-    width: auto;
+/* Автоопределение тёмной темы системы (если нет явного data-theme="light") */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not(.light) .password-modal {
+    --pm-bg: #171e29;
+    --pm-border: rgba(255, 255, 255, 0.1);
+    --pm-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+    --pm-title: #f8fafc;
+    --pm-text: #cbd5e1;
+    --pm-muted: #94a3b8;
+    --pm-badge-bg: rgba(255, 255, 255, 0.05);
+    --pm-badge-border: rgba(255, 255, 255, 0.1);
+    --pm-badge-text: #94a3b8;
+    --pm-badge-bold: #f8fafc;
+    --pm-pill-bg: rgba(59, 130, 246, 0.14);
+    --pm-pill-border: rgba(59, 130, 246, 0.3);
+    --pm-pill-text: #60a5fa;
+    --pm-pill-hover-bg: rgba(59, 130, 246, 0.24);
+    --pm-input-bg: #0f151e;
+    --pm-input-focus-bg: #0b1017;
+    --pm-input-border: rgba(255, 255, 255, 0.12);
+    --pm-input-text: #f8fafc;
+    --pm-placeholder: #64748b;
+    --pm-eye-hover-bg: rgba(255, 255, 255, 0.08);
+    --pm-eye-hover-text: #f8fafc;
+    --pm-info-bg: rgba(59, 130, 246, 0.08);
+    --pm-info-border: rgba(59, 130, 246, 0.2);
+    --pm-info-text: #94a3b8;
+    --pm-info-icon: #60a5fa;
+    --pm-warn-bg: rgba(245, 158, 11, 0.1);
+    --pm-warn-border: rgba(245, 158, 11, 0.25);
+    --pm-warn-text: #fcd34d;
+    --pm-warn-icon: #fbbf24;
+    --pm-sec-bg: rgba(255, 255, 255, 0.04);
+    --pm-sec-border: rgba(255, 255, 255, 0.12);
+    --pm-sec-text: #e2e8f0;
+    --pm-sec-hover-bg: rgba(255, 255, 255, 0.09);
   }
 }
 
-.table-wrap {
-  overflow: visible !important;
-}
-
-@media (max-width: 900px) {
-  .table-wrap {
-    overflow-x: auto !important;
-  }
-}
-
-/* Поддержка открытия меню вверх, если до края экрана мало места */
-.cselect.drop-up .cselect-menu {
-  top: auto;
-  bottom: calc(100% + 6px);
-  transform: translateY(6px) scale(0.98);
-  transform-origin: bottom center;
-}
-
-.cselect.drop-up.is-open .cselect-menu {
-  transform: translateY(0) scale(1);
-}
-
-/*Модальное окно подтверждения*/
-.confirm-backdrop {
-  z-index: 120;
-  opacity: 0;
-  background: rgba(15, 23, 42, 0.45);
-  backdrop-filter: blur(2px);
-  transition: opacity 0.18s ease;
-}
-
-:root[data-theme="dark"] .confirm-backdrop {
-  background: rgba(6, 9, 15, 0.72);
-}
-
-.confirm-backdrop.is-visible {
-  opacity: 1;
-}
-
-/* Светлая тема окна */
-.confirm-modal {
-  width: min(100%, 400px);
-  padding: 22px 24px 24px;
-  border-radius: 16px;
-  background: #ffffff !important;
-  border: 1px solid #e1e6ee !important;
-  color: #202938 !important;
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.16) !important;
-  transform: translateY(8px) scale(0.97);
-  transition: transform 0.18s ease, background-color 0.25s ease, border-color 0.25s ease;
-}
-
-/* Тёмная тема окна — чуть светлее карточек, чтобы чётко выделяться */
-:root[data-theme="dark"] .confirm-modal {
-  background: #1a2334 !important;
-  border: 1px solid rgba(148, 163, 184, 0.2) !important;
-  color: #f1f5f9 !important;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55) !important;
-}
-
-.confirm-backdrop.is-visible .confirm-modal {
-  transform: translateY(0) scale(1);
-}
-
-.confirm-head {
-  margin-bottom: 12px;
-  padding: 0 32px;
-}
-
-.confirm-head h3 {
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.confirm-text {
-  margin: 0 0 20px;
-  text-align: center;
-  font-size: 13.5px;
-  line-height: 1.55;
-  color: #7b8798;
-}
-
-:root[data-theme="dark"] .confirm-text {
-  color: #94a3b8;
-}
-
-.confirm-submit {
+/* === 3. ОСНОВНЫЕ СТИЛИ КОМПОНЕНТА === */
+.modal.password-modal {
+  max-width: 520px;
   width: 100%;
-  height: 44px;
-  border-radius: 10px;
+  background: var(--pm-bg);
+  border: 1px solid var(--pm-border);
+  border-radius: 18px;
+  padding: 32px;
+  box-shadow: var(--pm-shadow);
+  color: var(--pm-title);
+}
+
+.password-modal .modal-head h3 {
+  color: var(--pm-title);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.password-modal .modal-close {
+  color: var(--pm-muted);
+}
+
+.password-modal .modal-close:hover {
+  color: var(--pm-title);
+}
+
+/* Бейдж учётной записи */
+.password-account-wrap {
+  margin: 16px 0 24px;
+}
+
+.password-account-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: var(--pm-badge-bg);
+  border: 1px solid var(--pm-badge-border);
+  border-radius: 999px;
+  font-size: 14.5px;
+  color: var(--pm-badge-text);
+}
+
+.password-account-badge b {
+  color: var(--pm-badge-bold);
+  font-weight: 600;
+}
+
+.password-account-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+}
+
+/* Форма и группы полей */
+.password-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.password-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.password-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.password-modal-label {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--pm-text);
+}
+
+/* Кнопка-пилюля «Сгенерировать» */
+.password-generate-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--pm-pill-text);
+  background: var(--pm-pill-bg);
+  border: 1px solid var(--pm-pill-border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.password-generate-pill:hover {
+  background: var(--pm-pill-hover-bg);
+}
+
+/* Обёртка поля ввода с глазом */
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrap input {
+  width: 100%;
+  height: 48px;
+  padding: 0 46px 0 16px;
+  background: var(--pm-input-bg);
+  border: 1px solid var(--pm-input-border);
+  border-radius: 12px;
+  color: var(--pm-input-text);
+  font-size: 15.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.password-input-wrap input::placeholder {
+  font-family: inherit;
+  font-size: 14.5px;
+  color: var(--pm-placeholder);
+}
+
+.password-input-wrap input:focus {
+  outline: none;
+  background: var(--pm-input-focus-bg);
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+}
+
+/* Кнопка глаза внутри инпута */
+.password-eye-btn {
+  position: absolute;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: var(--pm-muted);
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.password-eye-btn:hover {
+  color: var(--pm-eye-hover-text);
+  background: var(--pm-eye-hover-bg);
+}
+
+/* Информационный блок */
+.password-info-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--pm-info-bg);
+  border: 1px solid var(--pm-info-border);
+  border-radius: 12px;
   font-size: 14px;
-  font-weight: 700;
+  line-height: 1.5;
+  color: var(--pm-info-text);
 }
 
-.confirm-danger-btn {
-  background: rgba(195, 70, 85, 0.1) !important;
-  color: #c34655 !important;
-  border: 1px solid rgba(195, 70, 85, 0.35) !important;
-  box-shadow: none !important;
+.password-info-box.warning {
+  background: var(--pm-warn-bg);
+  border-color: var(--pm-warn-border);
+  color: var(--pm-warn-text);
 }
 
-.confirm-danger-btn:hover {
-  background: #c34655 !important;
-  color: #ffffff !important;
-  border-color: #c34655 !important;
+.password-info-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--pm-info-icon);
 }
 
-:root[data-theme="dark"] .confirm-danger-btn {
-  background: rgba(239, 68, 68, 0.12) !important;
-  color: #fca5a5 !important;
-  border: 1px solid rgba(239, 68, 68, 0.32) !important;
-  box-shadow: none !important;
+.password-info-box.warning .password-info-icon {
+  color: var(--pm-warn-icon);
 }
 
-:root[data-theme="dark"] .confirm-danger-btn:hover {
-  background: rgba(239, 68, 68, 0.24) !important;
-  border-color: rgba(239, 68, 68, 0.55) !important;
-  color: #ffffff !important;
+/* Кнопки действий внизу */
+.password-modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 6px;
 }
 
-:root:not([data-theme="dark"]) #flashlight-toggle {
-  display: none;
+.password-modal-actions button {
+  height: 48px;
+  border-radius: 12px;
+  font-size: 15.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.password-modal-actions .secondary {
+  background: var(--pm-sec-bg);
+  border: 1px solid var(--pm-sec-border);
+  color: var(--pm-sec-text);
+}
+
+.password-modal-actions .secondary:hover {
+  background: var(--pm-sec-hover-bg);
+}
+
+.password-modal-actions .primary {
+  background: #3b82f6;
+  border: none;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.28);
+}
+
+.password-modal-actions .primary:hover {
+  background: #2563eb;
+}
+
+/* === ОКНО РЕЗУЛЬТАТА (showPasswordResultDialog) === */
+.password-result-box {
+  display: flex;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.password-result-box input {
+  flex: 1;
+  height: 48px;
+  padding: 0 16px;
+  background: var(--pm-input-bg);
+  border: 1px solid var(--pm-input-border);
+  border-radius: 12px;
+  color: var(--pm-input-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 15.5px;
+  font-weight: 600;
+}
+
+.password-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 16px;
+  background: var(--pm-sec-bg);
+  border: 1px solid var(--pm-sec-border);
+  border-radius: 12px;
+  color: var(--pm-sec-text);
+  font-size: 14.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.password-copy-btn:hover {
+  background: var(--pm-sec-hover-bg);
+}
+
+.password-copy-btn.is-copied {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: #10b981;
+}
+
+.password-result-done {
+  width: 100%;
+  height: 48px;
+  border-radius: 12px;
+  font-size: 15.5px;
+}
+
+/* Чтобы иконка корзины аккуратно стояла рядом с "Изменить пароль" */
+.users-table .user-actions .icon-action-btn {
+  flex-shrink: 0;
+  margin-left: -4px;
+}
+
+/* Цвет текстовых кнопок ("Изменить пароль") в тёмной теме */
+:root[data-theme="dark"] .text-btn {
+  color: #60a5fa; /* или #93c5fd для более мягкого светло-голубого оттенка */
+}
+
+:root[data-theme="dark"] .text-btn:hover {
+  color: #93c5fd;
+  text-decoration: underline;
 }

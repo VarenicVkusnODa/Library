@@ -27,23 +27,6 @@
 
       <p class="message" id="message" role="alert" aria-live="polite"></p>
       <button class="primary wide" id="login-submit" type="submit">Войти в систему</button>
-      <button type="button" class="text-btn" id="show-reset-btn" style="margin-top:10px; width:100%;">Забыли пароль?</button>
-    </form>
-
-    <!-- Форма Восстановления -->
-    <form class="login-card" id="reset-form" style="display: none;" novalidate>
-    <div class="brand-mark">
-    </div>
-      <h1>Новый пароль</h1>
-      <label for="reset-login">Логин</label>
-      <input id="reset-login" name="login" autocomplete="username" placeholder="Ваш логин" required>
-
-      <label for="reset-password">Новый пароль</label>
-      <input id="reset-password" name="new_password" type="password" placeholder="Минимум 10 символов" required minlength="10">
-
-      <p class="message" id="reset-message" role="alert" aria-live="polite"></p>
-      <button class="primary wide" id="reset-submit" type="submit">Сбросить пароль</button>
-      <button type="button" class="text-btn" id="show-login-btn" style="margin-top:10px; width:100%;">Вернуться ко входу</button>
     </form>
   </main>
   <script type="module" src="/js/authorization.js"></script>

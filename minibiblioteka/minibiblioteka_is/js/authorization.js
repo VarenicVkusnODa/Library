@@ -1,12 +1,8 @@
-import { showToast } from "./modals.js";
 import "../style/dbd.css";
 
 const loginForm = document.querySelector("#login-form");
-const resetForm = document.querySelector("#reset-form");
 const loginMessage = document.querySelector("#message");
-const resetMessage = document.querySelector("#reset-message");
 const loginSubmitBtn = document.querySelector("#login-submit");
-const resetSubmitBtn = document.querySelector("#reset-submit");
 const themeToggleBtn = document.querySelector("[data-theme-toggle]");
 
 const ICONS = {
@@ -64,18 +60,10 @@ function initCustomCursor() {
   animateRing();
 }
 
-function switchAuthView(view) {
-  const isReset = view === "reset";
-  loginForm.style.display = isReset ? "none" : "block";
-  resetForm.style.display = isReset ? "block" : "none";
-  loginMessage.textContent = "";
-  resetMessage.textContent = "";
-}
-
-async function postJson(url, payload, withCredentials = false) {
+async function postJson(url, payload) {
   const response = await fetch(url, {
     method: "POST",
-    credentials: withCredentials ? "include" : "same-origin",
+    credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload)
   });
@@ -96,9 +84,6 @@ themeToggleBtn?.addEventListener("click", () => {
   syncTheme();
 });
 
-document.querySelector("#show-reset-btn")?.addEventListener("click", () => switchAuthView("reset"));
-document.querySelector("#show-login-btn")?.addEventListener("click", () => switchAuthView("login"));
-
 loginForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
   loginMessage.textContent = "";
@@ -109,34 +94,12 @@ loginForm?.addEventListener("submit", async (event) => {
   loginSubmitBtn.textContent = "Проверяем данные…";
 
   try {
-    const auth = await postJson("/api/auth/login", credentials, true);
+    const auth = await postJson("/api/auth/login", credentials);
     location.href = auth.user.role === "admin" ? "/admin_panel.html" : "/duty_admin.html";
   } catch (err) {
     loginMessage.textContent = err.message || "Не удалось выполнить вход.";
   } finally {
     loginSubmitBtn.disabled = false;
     loginSubmitBtn.textContent = "Войти в систему";
-  }
-});
-
-resetForm?.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  resetMessage.textContent = "";
-  if (!resetForm.reportValidity()) return;
-
-  const resetPayload = Object.fromEntries(new FormData(resetForm));
-  resetSubmitBtn.disabled = true;
-  resetSubmitBtn.textContent = "Сбрасываем…";
-
-  try {
-    await postJson("/api/auth/reset-password", resetPayload);
-    showToast("Пароль успешно изменен!", "success");
-    resetForm.reset();
-    switchAuthView("login");
-  } catch (err) {
-    resetMessage.textContent = err.message || "Не удалось сбросить пароль.";
-  } finally {
-    resetSubmitBtn.disabled = false;
-    resetSubmitBtn.textContent = "Сбросить пароль";
   }
 });

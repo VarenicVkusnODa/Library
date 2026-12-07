@@ -5,8 +5,8 @@ PRAGMA busy_timeout = 5000;
 BEGIN;
 
 CREATE TABLE IF NOT EXISTS roles (
-    id  INTEGER PRIMARY KEY AUTOINCREMENT,
-    Название VARCHAR(100) NOT NULL UNIQUE
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name VARCHAR(100) NOT NULL UNIQUE
 );
 
 CREATE TABLE IF NOT EXISTS users (
@@ -15,8 +15,8 @@ CREATE TABLE IF NOT EXISTS users (
     full_name VARCHAR(100) NOT NULL DEFAULT '',
     login VARCHAR(100) NOT NULL UNIQUE COLLATE NOCASE,
     password_hash VARCHAR(60) NOT NULL,
-    session_token TEXT,
-    access_level INTEGER
+    avatar_url TEXT,
+    session_token TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_users_role_id ON users(role_id);
@@ -28,8 +28,8 @@ CREATE TABLE IF NOT EXISTS categories (
 
 CREATE TABLE IF NOT EXISTS instructions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
-    author_id INTEGER NOT NULL REFERENCES users(id),
+    category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
+    author_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
     title VARCHAR(200) NOT NULL,
     content TEXT NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -58,7 +58,7 @@ CREATE TRIGGER IF NOT EXISTS instructions_ad AFTER DELETE ON instructions BEGIN
     VALUES ('delete', old.id, old.title, old.content);
 END;
 
-CREATE TRIGGER IF NOT EXISTS instructions_au AFTER UPDATE ON instructions BEGIN
+CREATE TRIGGER IF NOT EXISTS instructions_au AFTER UPDATE OF title, content ON instructions BEGIN
     INSERT INTO instructions_fts(instructions_fts, rowid, title, content)
     VALUES ('delete', old.id, old.title, old.content);
     INSERT INTO instructions_fts(rowid, title, content)
