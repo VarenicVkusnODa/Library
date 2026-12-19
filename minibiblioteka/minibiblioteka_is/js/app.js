@@ -9,7 +9,7 @@ import {
   showPasswordChangeDialog,
   showPasswordResultDialog,
 } from "./modals.js";
-import "../style/dbd.css";
+import "../style/cursor.css";
 
 const root = document.querySelector("#app");
 const isAdmin = root.dataset.role === "admin";

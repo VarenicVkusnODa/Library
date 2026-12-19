@@ -1,4 +1,4 @@
-import "../style/dbd.css";
+import "../style/cursor.css";
 
 const loginForm = document.querySelector("#login-form");
 const loginMessage = document.querySelector("#message");

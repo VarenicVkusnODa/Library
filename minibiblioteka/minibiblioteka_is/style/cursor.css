@@ -1,4 +1,3 @@
-/* КУРСОР */
 @media (hover: hover) and (pointer: fine) {
   html,
   body,
@@ -34,14 +33,12 @@ body.custom-cursor-active .cursor-ring {
   opacity: 1;
 }
 
-/* Центральная точка современного курсора */
 .cursor-dot {
   width: 6px;
   height: 6px;
   background: var(--brand, #315fca);
 }
 
-/* Внешнее кольцо, плавно следующее за точкой */
 .cursor-ring {
   width: 30px;
   height: 30px;
@@ -56,7 +53,7 @@ body.custom-cursor-active .cursor-ring {
   border-color: var(--brand, #315fca);
 }
 
-/* Тёмная тема для курсора */
+
 :root[data-theme="dark"] .cursor-dot {
   background: #a9c2ff;
 }

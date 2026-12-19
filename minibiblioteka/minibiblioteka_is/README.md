@@ -80,7 +80,7 @@ minibiblioteka/minibiblioteka_is/
 ├── style/
 │   ├── admin_panel.css
 │   ├── authorization.css
-│   ├── dbd.css
+│   ├── cursor.css
 │   ├── duty_admin.css
 │   └── modals.css
 ├── index.html
