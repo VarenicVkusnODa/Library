@@ -205,7 +205,18 @@ function createPasswordModal({ title, login }) {
 
   const accountBadge = document.createElement("span");
   accountBadge.className = "password-account-badge";
-  accountBadge.innerHTML = `<span class="password-account-dot"></span><span>Учётная запись: <b>${login}</b></span>`;
+
+  const accountDot = document.createElement("span");
+  accountDot.className = "password-account-dot";
+
+  const accountText = document.createElement("span");
+  accountText.append("Учётная запись: ");
+
+  const loginText = document.createElement("b");
+  loginText.textContent = String(login ?? "");
+  accountText.append(loginText);
+
+  accountBadge.append(accountDot, accountText);
   accountWrap.append(accountBadge);
 
   modal.append(head, accountWrap);
@@ -301,7 +312,7 @@ export function showPasswordChangeDialog({ login }) {
     passwordInput.type = "password";
     passwordInput.name = "new_password";
     passwordInput.minLength = 12;
-    passwordInput.maxLength = 128;
+    passwordInput.maxLength = 72;
     passwordInput.required = true;
     passwordInput.autocomplete = "new-password";
     passwordInput.placeholder = "Минимум 12 символов";

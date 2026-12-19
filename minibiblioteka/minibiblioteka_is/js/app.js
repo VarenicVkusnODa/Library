@@ -71,6 +71,18 @@ const escapeHtml = (str) =>
     "'": "&#39;",
   }[char]));
 
+const renderAvatar = (avatar, login, alt) => {
+  const isSafeImage =
+    typeof avatar === "string" &&
+    /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(avatar);
+
+  if (isSafeImage) {
+    return `<img src="${escapeHtml(avatar)}" alt="${escapeHtml(alt)}" class="avatar-img">`;
+  }
+
+  return escapeHtml((login || "?")[0].toUpperCase());
+};
+
 async function api(url, options = {}) {
   const res = await fetch(`/api${url}`, {
     credentials: "include",
@@ -117,9 +129,7 @@ function renderLayout() {
 
   const activeContent = (views[state.view] || renderLibraryView)();
   const isDark = document.documentElement.dataset.theme === "dark";
-  const avatarHtml = state.user.avatar
-    ? `<img src="${state.user.avatar}" alt="avatar" class="avatar-img">`
-    : escapeHtml((state.user.login || "?")[0].toUpperCase());
+  const avatarHtml = renderAvatar(state.user.avatar, state.user.login, "Аватар пользователя");
 
   return `
     <aside class="sidebar">
@@ -167,9 +177,7 @@ function renderLayout() {
 }
 
 function renderProfileView() {
-  const avatarHtml = state.user.avatar
-    ? `<img src="${state.user.avatar}" alt="Аватар пользователя" class="avatar-img">`
-    : escapeHtml((state.user.login || "?")[0].toUpperCase());
+  const avatarHtml = renderAvatar(state.user.avatar, state.user.login, "Аватар пользователя");
   const roleLabel =
     state.user.role === "admin" ? "Администратор" : "Дежурный администратор";
   const roleDescription =
@@ -179,12 +187,7 @@ function renderProfileView() {
 
   return `
     <div class="profile-wrap">
-      <div class="page-heading">
-        <div>
-          <p class="eyebrow">АККАУНТ</p>
-          <h1>Личный кабинет</h1>
-        </div>
-      </div>
+      <div class="page-heading"><div><h1>Личный кабинет</h1></div></div>
 
       <section class="profile-hero">
         <div class="profile-hero-avatar avatar large">${avatarHtml}</div>
@@ -209,7 +212,7 @@ function renderProfileView() {
                 <button type="button" class="secondary" id="avatar-trigger">Загрузить фото</button>
                 ${state.user.avatar ? '<button type="button" class="text-btn danger" id="avatar-remove">Удалить</button>' : ""}
               </div>
-              <span class="muted avatar-hint">PNG, JPG</span>
+              <span class="muted avatar-hint">PNG, JPG, WebP</span>
             </div>
           </div>
         </div>
@@ -266,7 +269,7 @@ function renderLibraryView() {
 
   return `
     <div class="page-heading">
-      <div><p class="eyebrow">БАЗА ЗНАНИЙ</p><h1>Каталог инструкций</h1></div>
+      <div><h1>Каталог инструкций</h1></div>
     </div>
 
     <div class="toolbar">
@@ -387,7 +390,7 @@ function renderUsersView() {
 
   return `
     <div class="page-heading users-heading">
-      <div><p class="eyebrow">УПРАВЛЕНИЕ</p><h1>Пользователи</h1></div>
+      <div><h1>Пользователи</h1></div>
       <button type="button" class="secondary" id="backup">Резервная копия</button>
     </div>
     <form class="user-create" id="create-user">
@@ -395,7 +398,7 @@ function renderUsersView() {
       <div class="form-grid">
         <label>Логин<input name="login" required minlength="3" maxlength="50"></label>
         <label>ФИО<input name="full_name" maxlength="50"></label>
-        <label>Пароль<input name="password" type="password" required minlength="10" maxlength="100"></label>
+        <label>Пароль<input name="password" type="password" required minlength="10" maxlength="72"></label>
         <label>Роль
           <select name="role">
             <option value="duty_admin">Дежурный администратор</option>
@@ -818,6 +821,18 @@ function bindProfile() {
   fileInput?.addEventListener("change", (e) => {
     const file = e.target.files[0];
     if (!file) return;
+
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      showToast("Поддерживаются только PNG, JPG и WebP", "error");
+      fileInput.value = "";
+      return;
+    }
+
+    if (file.size > 2 * 1024 * 1024) {
+      showToast("Размер фотографии не должен превышать 2 МБ", "error");
+      fileInput.value = "";
+      return;
+    }
 
     const reader = new FileReader();
     reader.onload = async (ev) => {

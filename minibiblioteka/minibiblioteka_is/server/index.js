@@ -150,7 +150,45 @@ app.get("/api/auth/me", authenticate, (req, res) => {
 });
 
 app.put("/api/users/me/avatar", authenticate, (req, res) => {
-  const avatar = typeof req.body?.avatar === "string" ? req.body.avatar : null;
+  const avatar = req.body?.avatar;
+
+  if (avatar === null) {
+    db.prepare("UPDATE users SET avatar = NULL WHERE id = ?").run(req.user.id);
+    return res.json({ ok: true });
+  }
+
+  if (typeof avatar !== "string") {
+    return res.status(400).json({ error: "Некорректный файл аватара" });
+  }
+
+  const match = avatar.match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/]+={0,2})$/);
+  if (!match) {
+    return res.status(400).json({ error: "Поддерживаются только PNG, JPG и WebP" });
+  }
+
+  const imageBuffer = Buffer.from(match[2], "base64");
+  if (imageBuffer.length > 2 * 1024 * 1024) {
+    return res.status(413).json({ error: "Размер аватара не должен превышать 2 МБ" });
+  }
+
+  const mime = match[1];
+  const isPng =
+    mime === "image/png" &&
+    imageBuffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  const isJpeg =
+    mime === "image/jpeg" &&
+    imageBuffer[0] === 0xff &&
+    imageBuffer[1] === 0xd8 &&
+    imageBuffer[2] === 0xff;
+  const isWebp =
+    mime === "image/webp" &&
+    imageBuffer.toString("ascii", 0, 4) === "RIFF" &&
+    imageBuffer.toString("ascii", 8, 12) === "WEBP";
+
+  if (!imageBuffer.length || !(isPng || isJpeg || isWebp)) {
+    return res.status(400).json({ error: "Содержимое файла не соответствует формату изображения" });
+  }
+
   db.prepare("UPDATE users SET avatar = ? WHERE id = ?").run(avatar, req.user.id);
   res.json({ ok: true });
 });
@@ -401,8 +439,10 @@ app.put("/api/users/:id/password", authenticate, requireAdmin, passwordChangeLim
   }
 
   const newPassword = typeof req.body?.new_password === "string" ? req.body.new_password : "";
-  if (newPassword.length < 12 || newPassword.length > 128) {
-    return res.status(400).json({ error: "Пароль должен содержать от 12 до 128 символов" });
+  if (newPassword.length < 12 || Buffer.byteLength(newPassword, "utf8") > 72) {
+    return res.status(400).json({
+      error: "Пароль должен содержать не менее 12 символов и не более 72 байт в UTF-8"
+    });
   }
 
   const passwordHash = bcrypt.hashSync(newPassword, BCRYPT_ROUNDS);
@@ -429,8 +469,10 @@ app.post("/api/users", authenticate, requireAdmin, (req, res) => {
       error: "Логин: 3–80 символов, латиница, цифры, точка, дефис или подчёркивание"
     });
   }
-  if (password.length < 10) {
-    return res.status(400).json({ error: "Пароль должен содержать не менее 10 символов" });
+  if (password.length < 10 || Buffer.byteLength(password, "utf8") > 72) {
+    return res.status(400).json({
+      error: "Пароль должен содержать не менее 10 символов и не более 72 байт в UTF-8"
+    });
   }
 
   try {
