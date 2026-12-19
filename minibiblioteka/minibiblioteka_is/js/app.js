@@ -238,9 +238,13 @@ function renderProfileView() {
         </div>
       </div>
 
-      <div class="profile-danger-row">
-        <button type="button" class="secondary danger" id="delete-self">Удалить мой аккаунт</button>
-      </div>
+      ${
+        isAdmin
+          ? `<div class="profile-danger-row">
+              <button type="button" class="secondary danger" id="delete-self">Удалить мой аккаунт</button>
+            </div>`
+          : ""
+      }
     </div>
   `;
 }
@@ -866,6 +870,7 @@ function bindProfile() {
   });
 
   root.querySelector("#delete-self")?.addEventListener("click", async () => {
+    if (!isAdmin) return;
     const ok = await showConfirm({
       title: "Удаление аккаунта",
       message: "Вы уверены? Это действие удалит ваш аккаунт навсегда.",

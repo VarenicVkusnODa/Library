@@ -193,7 +193,7 @@ app.put("/api/users/me/avatar", authenticate, (req, res) => {
   res.json({ ok: true });
 });
 
-app.delete("/api/users/me", authenticate, (req, res) => {
+app.delete("/api/users/me", authenticate, requireAdmin, (req, res) => {
   const user = findUserById(req.user.id);
   if (!user) return res.status(404).json({ error: "Пользователь не найден" });
 
