@@ -315,7 +315,7 @@ export function showPasswordChangeDialog({ login }) {
     passwordInput.maxLength = 72;
     passwordInput.required = true;
     passwordInput.autocomplete = "new-password";
-    passwordInput.placeholder = "Минимум 12 символов";
+    passwordInput.placeholder = "Минимум 10 символов";
 
     const { wrap: passwordWrap, toggle: togglePassword } =
       attachPasswordToggle(passwordInput);
